@@ -4,16 +4,13 @@ import androidx.compose.runtime.Composable
 import com.example.front_proa_percepta.ui.components.TelaEmConstrucao
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 
-// Card: Fluxo de preparacao da analise (Front)
-// Tela unica com 3 passos: contexto, objetivo e foto.
-// Ao terminar, chame flow.atualizarFormulario(...) e depois onEnviar().
 @Composable
-fun PreparacaoScreen(
+fun PreparacaoFotoScreen(
     flow: AnaliseFlowViewModel,
     onEnviar: () -> Unit
-) {
+){
     TelaEmConstrucao(
-        titulo = "Fluxo de preparacao",
+        titulo = "Preparacao da foto",
         textoBotao = "Enviar",
         onBotao = onEnviar
     )
