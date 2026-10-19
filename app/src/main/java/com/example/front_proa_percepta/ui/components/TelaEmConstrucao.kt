@@ -19,6 +19,8 @@ fun TelaEmConstrucao(
     titulo: String,
     textoBotao: String,
     onBotao: () -> Unit,
+    textoBotaoSecundario: String? = null,
+    onBotaoSecundario: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -29,5 +31,8 @@ fun TelaEmConstrucao(
         Text(text = titulo, style = MaterialTheme.typography.titleLarge)
         Text(text = "Tela em construcao", modifier = Modifier.padding(vertical = 8.dp))
         Button(onClick = onBotao) { Text(textoBotao) }
+        if (textoBotaoSecundario != null && onBotaoSecundario != null) {
+            Button(onClick = onBotaoSecundario) { Text(textoBotaoSecundario) }
+        }
     }
 }

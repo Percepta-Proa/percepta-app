@@ -14,6 +14,8 @@ fun ResultadoScreen(
     TelaEmConstrucao(
         titulo = "Resultado da analise",
         textoBotao = "Reavaliar",
-        onBotao = onReavaliar
+        onBotao = onReavaliar,
+        textoBotaoSecundario = "Comparar",
+        onBotaoSecundario = onComparar
     )
 }
