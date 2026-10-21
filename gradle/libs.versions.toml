@@ -12,9 +12,10 @@ navigationCompose = "2.9.8"
 retrofit = "3.0.0"
 datastore = "1.2.1"
 coil = "3.4.0"
+lucide = "1.1.0"
 
 [libraries]
-androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
+lucide-compose = { module = "com.composables:icons-lucide", version.ref = "lucide" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -41,4 +42,3 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-
