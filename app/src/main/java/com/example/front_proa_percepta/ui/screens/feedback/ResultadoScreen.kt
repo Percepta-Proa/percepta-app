@@ -9,7 +9,8 @@ import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 fun ResultadoScreen(
     flow: AnaliseFlowViewModel,
     onReavaliar: () -> Unit,
-    onComparar: () -> Unit
+    onComparar: () -> Unit,
+    onPlanejar: () -> Unit
 ) {
     TelaEmConstrucao(
         titulo = "Resultado da analise",
