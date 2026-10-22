@@ -11,60 +11,43 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+
 data class PreparacaoUiState(
-    val objetivos: List<Objetivo> = emptyList(),
-    val contextos: List<Contexto> = emptyList(),
-    val objetivoSelecionadoId: String? = null,
-    val contextoSelecionadoId: String? = null,
-    val carregando: Boolean = false,
-    val erro: String? = null
+    val imagensSelecionadas: List<String> = emptyList(),
+    val contextoSelecionado: String? = null
 ) {
     val podeContinuar: Boolean
-        get() = objetivoSelecionadoId != null &&
-                contextoSelecionadoId != null
+        get() = imagensSelecionadas.isNotEmpty() &&
+                contextoSelecionado != null
 }
 
 class PreparacaoViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(PreparacaoUiState())
-    val uiState: StateFlow<PreparacaoUiState> = _uiState.asStateFlow()
+    val uiState = _uiState.asStateFlow()
 
-    fun carregarOpcoes() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(carregando = true, erro = null)
-            }
-
-            try {
-                val objetivos = ApiClient.api.listarObjetivos()
-                val contextos = ApiClient.api.listarContextos()
-
-                _uiState.update {
-                    it.copy(
-                        objetivos = objetivos,
-                        contextos = contextos,
-                        carregando = false
+    fun alternarImagem(imagem: String) {
+        _uiState.update { estado ->
+            when {
+                imagem in estado.imagensSelecionadas ->
+                    estado.copy(
+                        imagensSelecionadas =
+                            estado.imagensSelecionadas - imagem
                     )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        carregando = false,
-                        erro = "Não foi possível carregar as opções. Tente novamente."
+
+                estado.imagensSelecionadas.size < 2 ->
+                    estado.copy(
+                        imagensSelecionadas =
+                            estado.imagensSelecionadas + imagem
                     )
-                }
+
+                else -> estado
             }
         }
     }
 
-    fun selecionarObjetivo(id: String) {
+    fun selecionarContexto(contexto: String) {
         _uiState.update {
-            it.copy(objetivoSelecionadoId = id)
-        }
-    }
-
-    fun selecionarContexto(id: String) {
-        _uiState.update {
-            it.copy(contextoSelecionadoId = id)
+            it.copy(contextoSelecionado = contexto)
         }
     }
 }

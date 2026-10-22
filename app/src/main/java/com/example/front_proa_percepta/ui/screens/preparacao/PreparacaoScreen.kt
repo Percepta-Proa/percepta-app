@@ -1,3 +1,4 @@
+
 package com.example.front_proa_percepta.ui.screens.preparacao
 
 import androidx.compose.foundation.BorderStroke
@@ -10,14 +11,29 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.WorkOutline
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 
 private val VerdePercepta = Color(0xFF3D916F)
@@ -25,48 +41,46 @@ private val FundoPercepta = Color(0xFFE8F5EF)
 private val TextoPercepta = Color(0xFF24342D)
 private val TextoSecundario = Color(0xFF7C8C84)
 private val BordaPercepta = Color(0xFFDDE8E1)
+private val FundoRodape = Color(0xFFF9FCFA)
 
 @Composable
 fun PreparacaoScreen(
     flow: AnaliseFlowViewModel,
-    onEnviar: () -> Unit
+    onEnviar: () -> Unit,
+    preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
-    val opcoesImagem = listOf(
-        "Confiante",
-        "Acessível",
-        "Criativa",
-        "Autêntica",
-        "Elegante",
-        "Descontraída"
-    )
+    val estado by preparacaoViewModel.uiState.collectAsState()
 
-    val contextos = listOf(
-        "Apresentação no trabalho",
-        "Entrevista de emprego",
-        "Encontro social"
-    )
-
-    val imagensSelecionadas = remember {
-        mutableStateListOf<String>()
+    val opcoesImagem = remember {
+        listOf(
+            "Confiante",
+            "Acessível",
+            "Criativa",
+            "Autêntica",
+            "Elegante",
+            "Descontraída"
+        )
     }
 
-    var contextoSelecionado by remember {
-        mutableStateOf<String?>(null)
+    val contextos = remember {
+        listOf(
+            "Apresentação no trabalho",
+            "Entrevista de emprego",
+            "Encontro social"
+        )
     }
 
     var menuContextoAberto by remember {
         mutableStateOf(false)
     }
 
-    val podeContinuar =
-        imagensSelecionadas.isNotEmpty() &&
-                contextoSelecionado != null
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-    ) {
+            .background(Color.White
+                    )
+                )
+     {
         // Cabeçalho
         Row(
             modifier = Modifier
@@ -78,13 +92,14 @@ fun PreparacaoScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Voltar",
-                tint = TextoSecundario
+                tint = TextoSecundario,
+                modifier = Modifier.size(20.dp)
             )
 
             Text(
                 text = "Sua intenção",
                 modifier = Modifier.weight(1f),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 color = TextoPercepta
@@ -108,22 +123,22 @@ fun PreparacaoScreen(
         ) {
             Text(
                 text = "Como você quer\nse apresentar?",
-                fontSize = 27.sp,
-                lineHeight = 30.sp,
+                fontSize = 23.sp,
+                lineHeight = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextoPercepta
             )
 
             Text(
                 text = "Não existe uma resposta certa. Escolha o que faz sentido hoje.",
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
                 color = TextoSecundario
             )
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            // Título e contador
+            // Título e contador das opções
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -137,15 +152,15 @@ fun PreparacaoScreen(
                 )
 
                 Text(
-                    text = "${imagensSelecionadas.size} de 2 opções",
+                    text = "${estado.imagensSelecionadas.size} de 2 opções",
                     fontSize = 10.sp,
                     color = TextoSecundario
                 )
             }
 
-            // Grade de opções: duas colunas
+            // Opções em duas colunas
             Column(
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 opcoesImagem.chunked(2).forEach { linha ->
                     Row(
@@ -154,22 +169,16 @@ fun PreparacaoScreen(
                     ) {
                         linha.forEach { opcao ->
                             val selecionada =
-                                opcao in imagensSelecionadas
+                                opcao in estado.imagensSelecionadas
 
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(42.dp)
+                                    .height(36.dp)
                                     .clickable {
-                                        if (selecionada) {
-                                            imagensSelecionadas.remove(opcao)
-                                        } else if (
-                                            imagensSelecionadas.size < 2
-                                        ) {
-                                            imagensSelecionadas.add(opcao)
-                                        }
+                                        preparacaoViewModel.alternarImagem(opcao)
                                     },
-                                shape = RoundedCornerShape(13.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = if (selecionada) {
                                     Color(0xFFE3F2EA)
                                 } else {
@@ -189,8 +198,7 @@ fun PreparacaoScreen(
                                         .fillMaxSize()
                                         .padding(horizontal = 9.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement =
-                                        Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
                                         text = opcao,
@@ -209,8 +217,7 @@ fun PreparacaoScreen(
 
                                     if (selecionada) {
                                         Icon(
-                                            imageVector =
-                                                Icons.Default.CheckCircle,
+                                            imageVector = Icons.Default.CheckCircle,
                                             contentDescription = "Selecionada",
                                             tint = VerdePercepta,
                                             modifier = Modifier.size(15.dp)
@@ -232,7 +239,7 @@ fun PreparacaoScreen(
                 color = TextoSecundario
             )
 
-            // Seletor de contexto
+            // Cartão de contexto
             Box {
                 Surface(
                     modifier = Modifier
@@ -261,7 +268,7 @@ fun PreparacaoScreen(
                             Spacer(modifier = Modifier.width(8.dp))
 
                             Text(
-                                text = contextoSelecionado
+                                text = estado.contextoSelecionado
                                     ?: "Selecione um contexto",
                                 modifier = Modifier.weight(1f),
                                 fontSize = 13.sp,
@@ -277,7 +284,11 @@ fun PreparacaoScreen(
                         }
 
                         Text(
-                            text = "Vou conhecer uma equipe nova e quero transmitir presença e abertura.",
+                            text = if (estado.contextoSelecionado == null) {
+                                "Escolha o momento em que você deseja transmitir essa imagem."
+                            } else {
+                                "Contexto escolhido para orientar sua análise."
+                            },
                             fontSize = 11.sp,
                             lineHeight = 16.sp,
                             color = TextoSecundario
@@ -295,18 +306,19 @@ fun PreparacaoScreen(
                     contextos.forEach { contexto ->
                         DropdownMenuItem(
                             text = {
-                                Text(contexto)
+                                Text(
+                                    text = contexto,
+                                    color = TextoPercepta
+                                )
                             },
                             onClick = {
-                                contextoSelecionado = contexto
+                                preparacaoViewModel.selecionarContexto(contexto)
                                 menuContextoAberto = false
                             }
                         )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(2.dp))
 
             Text(
                 text = "A intenção é sua. O Percepta só ajuda a encontrar caminhos para expressá-la.",
@@ -320,17 +332,17 @@ fun PreparacaoScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFFF9FCFA))
+                .background(FundoRodape)
                 .padding(horizontal = 16.dp)
                 .padding(top = 10.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
                 onClick = onEnviar,
-                enabled = podeContinuar,
+                enabled = estado.podeContinuar,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(46.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePercepta,
