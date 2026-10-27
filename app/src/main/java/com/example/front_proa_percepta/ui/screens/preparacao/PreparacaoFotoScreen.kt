@@ -42,13 +42,20 @@ val TextoCinza = Color(0xFF6B7B73)
 @Composable
 fun PreparacaoFotoScreen(
     flow: AnaliseFlowViewModel,
-    onEnviar: () -> Unit
-){
-
+    onEnviar: () -> Unit,
+    onVoltar: () -> Unit
+) {
+    PreparacaoFotoContent(
+        onEnviar = onEnviar,
+        onVoltar = onVoltar
+    )
 }
-@Composable
-fun PreparacaoFotoScreen(){
 
+@Composable
+private fun PreparacaoFotoContent(
+    onEnviar: () -> Unit = {},
+    onVoltar: () -> Unit = {}
+) {
     Column (
         modifier = Modifier
             .fillMaxSize()
@@ -56,14 +63,14 @@ fun PreparacaoFotoScreen(){
             .statusBarsPadding()
 
     ){
-        Cabecalho()
+        Cabecalho(onVoltar = onVoltar)
         AreaImagem(modifier = Modifier.weight(1f))
-        RodapeBotao()
+        RodapeBotao(onEnviar = onEnviar)
     }
 }
 
 @Composable
-fun Cabecalho() {
+fun Cabecalho(onVoltar: () -> Unit = {}) {
     Row( //preparando espaços para o que vem embaixo (icones, textos)
         modifier = Modifier
             .fillMaxWidth()
@@ -79,7 +86,7 @@ fun Cabecalho() {
                 .clip(CircleShape)
                 .background(Color.White)
                 .border(1.dp, Color(0xFFDDE3DF), CircleShape)
-                .clickable {/*TODO*/ },
+                .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -135,7 +142,7 @@ fun AreaImagem (modifier: Modifier = Modifier) {
     }
 }
 @Composable
-fun RodapeBotao(){
+fun RodapeBotao(onEnviar: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -145,7 +152,7 @@ fun RodapeBotao(){
     )
     {
         Button(
-            onClick = { /* TODO */ },
+            onClick = onEnviar,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
@@ -173,5 +180,5 @@ fun RodapeBotao(){
     (showBackground = true,showSystemUi = true)
 @Composable
 fun TelaEnvioPreview(){
-    PreparacaoFotoScreen()
+    PreparacaoFotoContent()
 }

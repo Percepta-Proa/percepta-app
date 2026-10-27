@@ -47,6 +47,7 @@ private val FundoRodape = Color(0xFFF9FCFA)
 fun PreparacaoContextoObjetivoScreen(
     flow: AnaliseFlowViewModel,
     onNext: () -> Unit,
+    onVoltar: () -> Unit,
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
     val estado by preparacaoViewModel.uiState.collectAsState()
@@ -93,7 +94,9 @@ fun PreparacaoContextoObjetivoScreen(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Voltar",
                 tint = TextoSecundario,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable(onClick = onVoltar)
             )
 
             Text(
