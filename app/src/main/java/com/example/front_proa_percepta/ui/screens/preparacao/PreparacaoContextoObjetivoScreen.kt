@@ -1,6 +1,7 @@
 
 package com.example.front_proa_percepta.ui.screens.preparacao
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,17 +32,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-
-private val VerdePercepta = Color(0xFF3D916F)
-private val FundoPercepta = Color(0xFFE8F5EF)
-private val TextoPercepta = Color(0xFF24342D)
-private val TextoSecundario = Color(0xFF7C8C84)
-private val BordaPercepta = Color(0xFFDDE8E1)
-private val FundoRodape = Color(0xFFF9FCFA)
+import com.example.front_proa_percepta.ui.theme.FundoDesabilitado
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.FundoRodape
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 @Composable
 fun PreparacaoContextoObjetivoScreen(
@@ -78,9 +81,8 @@ fun PreparacaoContextoObjetivoScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White
-                    )
-                )
+            .background(CorFundo)
+        )
      {
         // Cabeçalho
         Row(
@@ -93,7 +95,7 @@ fun PreparacaoContextoObjetivoScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Voltar",
-                tint = TextoSecundario,
+                tint = CorSubTitulo,
                 modifier = Modifier
                     .size(20.dp)
                     .clickable(onClick = onVoltar)
@@ -105,13 +107,13 @@ fun PreparacaoContextoObjetivoScreen(
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = TextoPercepta
+                color = CorTitulo
             )
 
             Text(
                 text = "1 de 4",
                 fontSize = 12.sp,
-                color = TextoSecundario
+                color = CorSubTitulo
             )
         }
 
@@ -129,14 +131,14 @@ fun PreparacaoContextoObjetivoScreen(
                 fontSize = 23.sp,
                 lineHeight = 26.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextoPercepta
+                color = CorTitulo
             )
 
             Text(
                 text = "Não existe uma resposta certa. Escolha o que faz sentido hoje.",
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
-                color = TextoSecundario
+                color = CorSubTitulo
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -151,13 +153,13 @@ fun PreparacaoContextoObjetivoScreen(
                     text = "IMAGEM DESEJADA",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextoSecundario
+                    color = CorSubTitulo
                 )
 
                 Text(
                     text = "${estado.imagensSelecionadas.size} de 2 opções",
                     fontSize = 10.sp,
-                    color = TextoSecundario
+                    color = CorSubTitulo
                 )
             }
 
@@ -183,7 +185,7 @@ fun PreparacaoContextoObjetivoScreen(
                                     },
                                 shape = RoundedCornerShape(12.dp),
                                 color = if (selecionada) {
-                                    Color(0xFFE3F2EA)
+                                    FundoSelecao
                                 } else {
                                     Color.White
                                 },
@@ -209,7 +211,7 @@ fun PreparacaoContextoObjetivoScreen(
                                         color = if (selecionada) {
                                             VerdePercepta
                                         } else {
-                                            TextoPercepta
+                                            CorTitulo
                                         },
                                         fontWeight = if (selecionada) {
                                             FontWeight.SemiBold
@@ -239,7 +241,7 @@ fun PreparacaoContextoObjetivoScreen(
                 text = "EM QUAL MOMENTO?",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextoSecundario
+                color = CorSubTitulo
             )
 
             // Cartão de contexto
@@ -264,7 +266,7 @@ fun PreparacaoContextoObjetivoScreen(
                             Icon(
                                 imageVector = Icons.Default.WorkOutline,
                                 contentDescription = null,
-                                tint = TextoSecundario,
+                                tint = CorSubTitulo,
                                 modifier = Modifier.size(18.dp)
                             )
 
@@ -276,13 +278,13 @@ fun PreparacaoContextoObjetivoScreen(
                                 modifier = Modifier.weight(1f),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TextoPercepta
+                                color = CorTitulo
                             )
 
                             Icon(
                                 imageVector = Icons.Default.ExpandMore,
                                 contentDescription = "Escolher contexto",
-                                tint = TextoSecundario
+                                tint = CorSubTitulo
                             )
                         }
 
@@ -294,7 +296,7 @@ fun PreparacaoContextoObjetivoScreen(
                             },
                             fontSize = 11.sp,
                             lineHeight = 16.sp,
-                            color = TextoSecundario
+                            color = CorSubTitulo
                         )
                     }
                 }
@@ -311,7 +313,7 @@ fun PreparacaoContextoObjetivoScreen(
                             text = {
                                 Text(
                                     text = contexto,
-                                    color = TextoPercepta
+                                    color = CorTitulo
                                 )
                             },
                             onClick = {
@@ -327,7 +329,7 @@ fun PreparacaoContextoObjetivoScreen(
                 text = "A intenção é sua. O Percepta só ajuda a encontrar caminhos para expressá-la.",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
-                color = TextoSecundario
+                color = CorSubTitulo
             )
         }
 
@@ -350,7 +352,7 @@ fun PreparacaoContextoObjetivoScreen(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePercepta,
                     contentColor = Color.White,
-                    disabledContainerColor = Color(0xFFB9D5C8),
+                    disabledContainerColor = FundoDesabilitado,
                     disabledContentColor = Color.White
                 )
             ) {
@@ -366,8 +368,19 @@ fun PreparacaoContextoObjetivoScreen(
             Text(
                 text = "Você pode mudar de ideia a qualquer momento.",
                 fontSize = 10.sp,
-                color = TextoSecundario
+                color = CorSubTitulo
             )
         }
     }
+}
+
+@SuppressLint("ViewModelConstructorInComposable")
+@Composable
+@Preview
+fun PreparacaoContextoObjetivoScreenPreview() {
+    PreparacaoContextoObjetivoScreen(
+        flow = AnaliseFlowViewModel(),
+        onNext = {},
+        onVoltar = {}
+    )
 }

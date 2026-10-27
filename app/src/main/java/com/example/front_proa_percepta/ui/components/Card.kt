@@ -1,9 +1,13 @@
 package com.example.front_proa_percepta.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +23,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.PersonStanding
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 
 @Composable
 fun Card(
@@ -30,7 +36,9 @@ fun Card(
     modifier: Modifier = Modifier
         .clip(RoundedCornerShape(8.dp))
         .background(color = CardWhite)
-        .padding(16.dp),
+        .border(1.dp, color = BordaPercepta, shape = RoundedCornerShape(8.dp))
+        .padding(16.dp)
+
 ){
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -42,14 +50,22 @@ fun Card(
             modifier = Modifier
         ) {
             Icone()
-            Text(Label, fontWeight = FontWeight.Light)
+            Text(Label, color = CorSubTitulo)
         }
 
         Column(
             verticalArrangement = Arrangement.spacedBy(5.dp),
             modifier = Modifier
         ) {
-            Text(Title, fontWeight = FontWeight.Bold)
+            Text(Title, fontWeight = FontWeight.SemiBold)
+
+            Spacer(modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(color = CardWhite)
+                .border(1.dp, color = BordaPercepta, shape = RoundedCornerShape(8.dp))
+            )
+
             Text(Message)
         }
     }
@@ -65,7 +81,6 @@ fun CardPreview(){
                 imageVector = Lucide.PersonStanding,
                 contentDescription = "Roupa",
                 modifier = Modifier.size(20.dp),
-                tint = Color.Black.copy(alpha = 0.9f)
             )
         },
         Title = "Presença com leve reserva",
