@@ -34,3 +34,10 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 val CardWhite = CorFundo
+
+
+val Green = Color(0xFF4CAF50)          // R.color.green
+val Background = Color(0xFFF5F5F5)     // R.color.background
+val Dark = Color(0xFF212121)           // R.color.dark
+val Gray = Color(0xFF9E9E9E)           // R.color.gray
+val CardBackground = Color(0xFFFFFFFF) // R.color.card_background

@@ -32,7 +32,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
         composable(Rotas.TERMO) {
             TermoScreen(
-                onAceito = {
+                onContinue = {
                     navController.navigate(Rotas.GRAFO_ANALISE)
                 }
             )
