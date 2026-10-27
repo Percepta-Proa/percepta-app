@@ -75,7 +75,8 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     // Reavaliar volta para a preparacao, que ja tem objetivo e contexto escolhidos.
                     onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                     onComparar = { navController.navigate(Rotas.COMPARACAO) },
-                    onPlanejar = { navController.navigate(Rotas.PLANO_DE_AJUSTE)}
+                    onVoltar = { navController.popBackStack() },
+                    onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
                 )
             }
 

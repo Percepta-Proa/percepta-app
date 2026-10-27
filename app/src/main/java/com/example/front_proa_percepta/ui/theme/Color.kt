@@ -9,3 +9,8 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+val Titulo = Color(0xFF1C2B24)
+val SubTitulo = Color(0xFF6B7C73)
+val BlueBackground = Color(0xFFEAF7F1)
+val CardWhite = Color(0xFFFDF8F8)
