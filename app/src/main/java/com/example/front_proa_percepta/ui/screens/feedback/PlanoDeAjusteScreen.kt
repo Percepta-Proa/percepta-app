@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-
-val Verde = Color(0xFF3E8E6A)
-val VerdeClaro = Color(0xFFE3F0E8)
-val TextoEscuro = Color(0xFF1B2420)
-val TextoCinza = Color(0xFF7A7F7C)
-val BordaCinza = Color(0xFFE2E5E3)
+import com.example.front_proa_percepta.ui.theme.BordaAjuste
+import com.example.front_proa_percepta.ui.theme.FundoAjuste
+import com.example.front_proa_percepta.ui.theme.TextoAjuste
+import com.example.front_proa_percepta.ui.theme.TextoAjusteSecundario
+import com.example.front_proa_percepta.ui.theme.VerdeAjuste
+import com.example.front_proa_percepta.ui.theme.VerdeAjusteClaro
 
 data class Ajuste(
     val id: Int,
@@ -70,7 +70,7 @@ fun PlanoDeAjusteScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(VerdeClaro, Color(0xFFF4F9F6), Color.White)
+                    listOf(VerdeAjusteClaro, FundoAjuste, Color.White)
                 )
             )
     ) {
@@ -93,7 +93,7 @@ fun PlanoDeAjusteScreen(
                     fontSize = 34.sp,
                     lineHeight = 38.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = TextoEscuro
+                    color = TextoAjuste
                 )
 
                 Spacer(Modifier.height(12.dp))
@@ -102,7 +102,7 @@ fun PlanoDeAjusteScreen(
                     text = "Experimente um por vez e perceba o que combina com a sua intenção.",
                     fontSize = 18.sp,
                     lineHeight = 26.sp,
-                    color = TextoCinza
+                    color = TextoAjusteSecundario
                 )
 
                 Spacer(Modifier.height(28.dp))
@@ -112,7 +112,7 @@ fun PlanoDeAjusteScreen(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 0.5.sp,
-                    color = TextoCinza
+                    color = TextoAjusteSecundario
                 )
 
                 Spacer(Modifier.height(10.dp))
@@ -138,7 +138,7 @@ fun PlanoDeAjusteScreen(
                             if (index < ajustes.lastIndex) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 48.dp),
-                                    color = BordaCinza
+                                    color = BordaAjuste
                                 )
                             }
                         }
@@ -156,12 +156,12 @@ fun PlanoDeAjusteScreen(
                         text = "${experimentados.size} de ${ajustes.size} experimentados",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = TextoEscuro
+                        color = TextoAjuste
                     )
                     Text(
                         text = "No seu tempo",
                         fontSize = 14.sp,
-                        color = TextoCinza
+                        color = TextoAjusteSecundario
                     )
                 }
 
@@ -173,8 +173,8 @@ fun PlanoDeAjusteScreen(
                         .fillMaxWidth()
                         .height(4.dp)
                         .clip(CircleShape),
-                    color = Verde,
-                    trackColor = BordaCinza
+                    color = VerdeAjuste,
+                    trackColor = BordaAjuste
                 )
 
                 Spacer(Modifier.height(24.dp))
@@ -195,7 +195,7 @@ fun PlanoDeAjusteScreen(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Verde)
+                    colors = ButtonDefaults.buttonColors(containerColor = VerdeAjuste)
                 ) {
                     Text(
                         text = "Registrar nova leitura",
@@ -210,7 +210,7 @@ fun PlanoDeAjusteScreen(
                         text = "Ver minha evolução",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Verde
+                        color = VerdeAjuste
                     )
                 }
             }
@@ -237,7 +237,7 @@ private fun TopBar(onVoltar: () -> Unit) {
                 .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "‹", fontSize = 26.sp, color = TextoEscuro)
+            Text(text = "‹", fontSize = 26.sp, color = TextoAjuste)
         }
 
         Text(
@@ -245,7 +245,7 @@ private fun TopBar(onVoltar: () -> Unit) {
             modifier = Modifier.align(Alignment.Center),
             fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
-            color = TextoEscuro,
+            color = TextoAjuste,
             textAlign = TextAlign.Center
         )
 
@@ -253,7 +253,7 @@ private fun TopBar(onVoltar: () -> Unit) {
             text = "4 de 4",
             modifier = Modifier.align(Alignment.CenterEnd),
             fontSize = 14.sp,
-            color = TextoCinza
+            color = TextoAjusteSecundario
         )
     }
 }
@@ -278,10 +278,10 @@ private fun AjusteItem(
                 .size(32.dp)
                 .clip(CircleShape)
                 .then(
-                    if (marcado) Modifier.background(Verde)
+                    if (marcado) Modifier.background(VerdeAjuste)
                     else Modifier
                         .background(Color.White)
-                        .border(BorderStroke(1.5.dp, BordaCinza), CircleShape)
+                        .border(BorderStroke(1.5.dp, BordaAjuste), CircleShape)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -297,21 +297,21 @@ private fun AjusteItem(
                 text = ajuste.titulo,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoEscuro
+                color = TextoAjuste
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = ajuste.descricao,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
-                color = TextoCinza
+                color = TextoAjusteSecundario
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (marcado) "${ajuste.categoria} · Experimentado"
                 else "${ajuste.categoria} · ${ajuste.duracao}",
                 fontSize = 13.sp,
-                color = if (marcado) Verde else TextoCinza
+                color = if (marcado) VerdeAjuste else TextoAjusteSecundario
             )
         }
     }

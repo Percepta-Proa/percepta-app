@@ -33,11 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.example.front_proa_percepta.R
-
-val BotaoVerde = Color(0xFF3D8F6B) // importação de cores, posteriormente trocar pela identidade visual.
-val FundoBege = Color(0xFFC9C4BA)
-val TextoPreto = Color(0xFF1F2D27)
-val TextoCinza = Color(0xFF6B7B73)
+import com.example.front_proa_percepta.ui.theme.BordaFoto
+import com.example.front_proa_percepta.ui.theme.FundoImagem
+import com.example.front_proa_percepta.ui.theme.FundoRodapeFoto
+import com.example.front_proa_percepta.ui.theme.TextoFoto
+import com.example.front_proa_percepta.ui.theme.TextoFotoSecundario
+import com.example.front_proa_percepta.ui.theme.VerdeBotaoFoto
 
 @Composable
 fun PreparacaoFotoScreen(
@@ -85,14 +86,14 @@ fun Cabecalho(onVoltar: () -> Unit = {}) {
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(Color.White)
-                .border(1.dp, Color(0xFFDDE3DF), CircleShape)
+                .border(1.dp, BordaFoto, CircleShape)
                 .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_voltar),
                 contentDescription = "Voltar", //acessibilidade e afins
-                tint = TextoPreto
+                tint = TextoFoto
             )
         }
         Text(
@@ -101,13 +102,13 @@ fun Cabecalho(onVoltar: () -> Unit = {}) {
             textAlign = TextAlign.Center,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = TextoPreto
+            color = TextoFoto
         )
         Text(
             text= "2 de 4",
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
-            color = TextoCinza
+            color = TextoFotoSecundario
         )
 
     }
@@ -118,7 +119,7 @@ fun AreaImagem (modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(FundoBege)
+            .background(FundoImagem)
     ) {
         Image(//foto
             painter = painterResource(R.drawable.meninoperc),
@@ -146,7 +147,7 @@ fun RodapeBotao(onEnviar: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFFF3F3F1))
+            .background(FundoRodapeFoto)
             .padding(horizontal = 24.dp,vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     )
@@ -157,7 +158,7 @@ fun RodapeBotao(onEnviar: () -> Unit = {}) {
                 .fillMaxWidth()
                 .height(56.dp),
             shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = BotaoVerde )
+            colors = ButtonDefaults.buttonColors(containerColor = VerdeBotaoFoto )
         ) {
             Text(
                 text = "Analisar meu momento",
@@ -171,7 +172,7 @@ fun RodapeBotao(onEnviar: () -> Unit = {}) {
         Text(
             text = "Confiante e acessível · Trabalho",
             fontSize = 15.sp,
-            color = TextoCinza
+            color = TextoFotoSecundario
         )
     }
 }

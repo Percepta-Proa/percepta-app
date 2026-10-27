@@ -38,9 +38,11 @@ import com.composables.icons.lucide.Shirt
 import com.example.front_proa_percepta.ui.components.Card
 import com.example.front_proa_percepta.ui.components.CardEstatisticas
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-import com.example.front_proa_percepta.ui.theme.BlueBackground
-import com.example.front_proa_percepta.ui.theme.SubTitulo
-import com.example.front_proa_percepta.ui.theme.Titulo
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
+
 
 @Composable
 fun ResultadoScreen(
@@ -53,7 +55,6 @@ fun ResultadoScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = BlueBackground,
         topBar = { ResultadoNav(onVoltar = onVoltar) },
         bottomBar = { ResultadoFooter(onVerAjustes = onVerAjustes) }
     ) { innerPadding ->
@@ -64,17 +65,18 @@ fun ResultadoScreen(
                 .padding(horizontal = 24.dp, vertical = 8.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .background(CorFundo)
         ) {
             Text(
                 "Sua intenção,\n" + "mais presente.",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
-                color = Titulo
+                color = CorTitulo
             )
             Text(
                 "Confiante e acessível · Trabalho",
                 fontSize = 17.sp,
-                color = SubTitulo
+                color = CorSubTitulo
             ) //dado estatico por hora.
 
             CardEstatisticas(
@@ -156,7 +158,7 @@ fun ResultadoNav(
         Text(
             "3 de 4",
             fontSize = 12.sp,
-            color = SubTitulo,
+            color = CorSubTitulo,
             modifier = Modifier.align(Alignment.CenterEnd)
         )
     }
@@ -178,7 +180,7 @@ fun ResultadoFooter(
         Button(
             onClick = onVerAjustes,
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3B8B6E)),
+            colors = ButtonDefaults.buttonColors(containerColor =VerdePercepta),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
@@ -188,7 +190,7 @@ fun ResultadoFooter(
         Text(
             "3 sugestões simples para experimentar",
             fontSize = 12.sp,
-            color = SubTitulo
+            color = CorSubTitulo
         )
     }
 }
