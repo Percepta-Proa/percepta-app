@@ -22,7 +22,7 @@ val TextoFoto = Color(0xFF1F2D27)
 val TextoFotoSecundario = Color(0xFF6B7B73)
 val BordaFoto = Color(0xFFDDE3DF)
 val FundoRodapeFoto = Color(0xFFF3F3F1)
-val VerdePorcentagem = Color(0xFF4CAF50)
+val VerdePorcentagem = VerdePercepta
 val FundoSelecao = Color(0xFFE3F2EA)
 val FundoDesabilitado = Color(0xFFB9D5C8)
 val Purple80 = Color(0xFFD0BCFF)
@@ -33,4 +33,4 @@ val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
-val CardWhite = Color(0xFFFDF8F8)
+val CardWhite = CorFundo
