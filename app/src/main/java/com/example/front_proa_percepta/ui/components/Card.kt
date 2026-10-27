@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,6 +25,7 @@ import com.composables.icons.lucide.PersonStanding
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardWhite
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CorTitulo
 
 @Composable
 fun Card(
@@ -57,16 +57,16 @@ fun Card(
             verticalArrangement = Arrangement.spacedBy(5.dp),
             modifier = Modifier
         ) {
-            Text(Title, fontWeight = FontWeight.SemiBold)
+            Text(Title, fontWeight = FontWeight.SemiBold, color = CorTitulo)
 
             Spacer(modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(color = CardWhite)
+                .background(color = BordaPercepta)
                 .border(1.dp, color = BordaPercepta, shape = RoundedCornerShape(8.dp))
             )
 
-            Text(Message)
+            Text(Message, color = CorSubTitulo)
         }
     }
 }

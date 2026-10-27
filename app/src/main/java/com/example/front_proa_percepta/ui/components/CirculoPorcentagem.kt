@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.front_proa_percepta.ui.theme.VerdePorcentagem
+import com.example.front_proa_percepta.ui.theme.CorTitulo
 
 @Composable
 fun CirculoPorcentagem(
@@ -34,7 +35,12 @@ fun CirculoPorcentagem(
             modifier = Modifier.size(size)
         )
 
-        Text("$porcentagem%", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "$porcentagem%",
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            color = CorTitulo
+        )
     }
 }
 

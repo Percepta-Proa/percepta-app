@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.FundoRodape
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 
@@ -55,6 +55,7 @@ fun ResultadoScreen(
 ) {
     Scaffold(
         modifier = modifier,
+        containerColor = CorFundo,
         topBar = { ResultadoNav(onVoltar = onVoltar) },
         bottomBar = { ResultadoFooter(onVerAjustes = onVerAjustes) }
     ) { innerPadding ->
@@ -105,7 +106,7 @@ fun ResultadoScreen(
                         imageVector = Lucide.PersonStanding,
                         contentDescription = "Postura",
                         modifier = Modifier.size(15.dp),
-                        tint = Color.Black.copy(alpha = 0.8f)
+                        tint = CorTitulo
                     )
                 },
                 Title = "Presença com leve reserva",
@@ -129,6 +130,7 @@ fun ResultadoNav(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .background(CorFundo)
             .statusBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
@@ -138,13 +140,14 @@ fun ResultadoNav(
                 .align(Alignment.CenterStart)
                 .size(32.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(CorFundo)
                 .clickable { onVoltar() }
         ) {
             Icon(
                 imageVector = Lucide.ChevronLeft,
                 contentDescription = "Voltar",
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(18.dp),
+                tint = CorTitulo
             )
         }
 
@@ -152,6 +155,7 @@ fun ResultadoNav(
             "Sua leitura",
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
+            color = CorTitulo,
             modifier = Modifier.align(Alignment.Center)
         )
 
@@ -174,13 +178,17 @@ fun ResultadoFooter(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
+            .background(FundoRodape)
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         Button(
             onClick = onVerAjustes,
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor =VerdePercepta),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = VerdePercepta,
+                contentColor = CorFundo
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
