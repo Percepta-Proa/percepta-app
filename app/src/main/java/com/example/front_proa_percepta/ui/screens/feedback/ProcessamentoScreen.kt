@@ -17,6 +17,8 @@ fun ProcessamentoScreen(
     TelaEmConstrucao(
         titulo = "Processando analise",
         textoBotao = "Simular resultado",
-        onBotao = onConcluido
+        onBotao = onConcluido,
+        textoBotaoSecundario = "Voltar",
+        onBotaoSecundario = onVoltar
     )
 }
