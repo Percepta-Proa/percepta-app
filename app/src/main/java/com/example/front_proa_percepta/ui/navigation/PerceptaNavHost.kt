@@ -32,10 +32,8 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
         composable(Rotas.TERMO) {
             TermoScreen(
-                onAceito = {
-                    navController.navigate(Rotas.GRAFO_ANALISE) {
-                        popUpTo(Rotas.INICIAL) { inclusive = true }
-                    }
+                onContinue = {
+                    navController.navigate(Rotas.GRAFO_ANALISE)
                 }
             )
         }
@@ -45,14 +43,16 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
             composable(Rotas.PREPARACAO_PASSO1) { entry ->
                 PreparacaoContextoObjetivoScreen(
                     flow = fluxoDaAnalise(entry, navController),
-                    onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) }
+                    onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) },
+                    onVoltar = { navController.popBackStack() }
                 )
             }
 
             composable(Rotas.PREPARACAO_PASSO2) { entry ->
                 PreparacaoFotoScreen(
                     flow = fluxoDaAnalise(entry, navController),
-                    onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) }
+                    onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
+                    onVoltar = { navController.popBackStack() }
                 )
             }
 
@@ -74,7 +74,9 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     flow = fluxoDaAnalise(entry, navController),
                     // Reavaliar volta para a preparacao, que ja tem objetivo e contexto escolhidos.
                     onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
-                    onComparar = { navController.navigate(Rotas.COMPARACAO) }
+                    onComparar = { navController.navigate(Rotas.COMPARACAO) },
+                    onVoltar = { navController.popBackStack() },
+                    onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
                 )
             }
 
