@@ -18,8 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.front_proa_percepta.data.model.NavBarItem
+import com.example.front_proa_percepta.ui.components.NavBar
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 
 
@@ -37,353 +37,313 @@ import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 
 @Composable
 fun EvolucaoScreen(
-    flow: AnaliseFlowViewModel,
     onVoltar: () -> Unit
 ) {
     EvolucaoContent(onVoltar = onVoltar)
 }
-
-
-// CONTEÚDO VISUAL
-
-@Composable
-fun EvolucaoContent(
-    onVoltar: () -> Unit
-) {
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFF7F8F6))
+    @Composable
+    fun EvolucaoContent(
+        onVoltar: () -> Unit
     ) {
-
 
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
+                .fillMaxSize()
+                .background(Color(0xFFF7F8F6))
         ) {
 
-            // 1. TÍTULO
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
             ) {
 
-                Text(
-                    text = "‹",
-                    fontSize = 30.sp,
-                    color = Color(0xFF173D32),
-                    modifier = Modifier.clickable { onVoltar() }
-                )
+                // 1. TÍTULO
 
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Text(
-                    text = "Evolução",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF173D32)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-
-            // 2. INTRODUÇÃO
-
-            Text(
-                text = "Seu caminho, no seu ritmo.",
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF173D32)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Cada registro conta uma parte da sua história.",
-                fontSize = 14.sp,
-                color = Color(0xFF65766E)
-            )
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-
-            // 3. FILTROS
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-
-                listOf("Semana", "Mês", "Tudo").forEach { periodo ->
-
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (periodo == "Semana")
-                            Color(0xFFDCEFE5)
-                        else
-                            Color.White
-                    ) {
-
-                        Text(
-                            text = periodo,
-                            modifier = Modifier.padding(
-                                horizontal = 16.dp,
-                                vertical = 10.dp
-                            ),
-                            fontSize = 13.sp,
-                            color = Color(0xFF245C48)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-
-            // 4. CARTÃO DE PROGRESSO
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                )
-            ) {
-
-                Column(
-                    modifier = Modifier.padding(18.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
 
                     Text(
-                        text = "Seu progresso",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                        text = "‹",
+                        fontSize = 30.sp,
+                        color = Color(0xFF173D32),
+                        modifier = Modifier.clickable { onVoltar() }
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
 
                     Text(
-                        text = "68%",
-                        fontSize = 32.sp,
+                        text = "Evolução",
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF173D32)
                     )
-
-                    Text(
-                        text = "+120 pontos neste período",
-                        fontSize = 13.sp,
-                        color = Color(0xFF65766E)
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    LinearProgressIndicator(
-                        progress = { 0.68f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp),
-                        color = Color(0xFF4F9477),
-                        trackColor = Color(0xFFE4EAE6)
-                    )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
 
-            // 5. ÁREA DO GRÁFICO
+                // 2. INTRODUÇÃO
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                Text(
+                    text = "Seu caminho, no seu ritmo.",
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF173D32)
                 )
-            ) {
 
-                Column(
-                    modifier = Modifier.padding(16.dp)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Cada registro conta uma parte da sua história.",
+                    fontSize = 14.sp,
+                    color = Color(0xFF65766E)
+                )
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+
+                // 3. FILTROS
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
 
-                    Text(
-                        text = "Sua constância",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                    listOf("Semana", "Mês", "Tudo").forEach { periodo ->
+
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (periodo == "Semana")
+                                Color(0xFFDCEFE5)
+                            else
+                                Color.White
+                        ) {
+
+                            Text(
+                                text = periodo,
+                                modifier = Modifier.padding(
+                                    horizontal = 16.dp,
+                                    vertical = 10.dp
+                                ),
+                                fontSize = 13.sp,
+                                color = Color(0xFF245C48)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+
+                // 4. CARTÃO DE PROGRESSO
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
                     )
+                ) {
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(
-                                Color(0xFFF2F7F3),
-                                RoundedCornerShape(12.dp)
-                            ),
-                        contentAlignment = Alignment.Center
+                    Column(
+                        modifier = Modifier.padding(18.dp)
                     ) {
 
                         Text(
-                            text = "Gráfico de evolução",
+                            text = "Seu progresso",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "68%",
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF173D32)
+                        )
+
+                        Text(
+                            text = "+120 pontos neste período",
                             fontSize = 13.sp,
                             color = Color(0xFF65766E)
                         )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        LinearProgressIndicator(
+                            progress = { 0.68f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp),
+                            color = Color(0xFF4F9477),
+                            trackColor = Color(0xFFE4EAE6)
+                        )
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "Seg Ter Qua Qui Sex Sáb Dom",
-                        fontSize = 11.sp,
-                        color = Color(0xFF65766E)
-                    )
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+
+                // 5. ÁREA DO GRÁFICO
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    )
+                ) {
+
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+
+                        Text(
+                            text = "Sua constância",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp)
+                                .background(
+                                    Color(0xFFF2F7F3),
+                                    RoundedCornerShape(12.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+
+                            Text(
+                                text = "Gráfico de evolução",
+                                fontSize = 13.sp,
+                                color = Color(0xFF65766E)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Text(
+                            text = "Seg Ter Qua Qui Sex Sáb Dom",
+                            fontSize = 11.sp,
+                            color = Color(0xFF65766E)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+
+                // 6. REGISTROS RECENTES
+
+                Text(
+                    text = "Registros recentes",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF173D32)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+
+                // Primeiro registro
+
+                RegistroEvolucao(
+                    titulo = "Missão de comunicação",
+                    descricao = "Hoje • Concluída",
+                    pontos = "+20 pts"
+                )
+
+                // Segundo registro
+
+                RegistroEvolucao(
+                    titulo = "Organização pessoal",
+                    descricao = "Ontem • Concluída",
+                    pontos = "+15 pts"
+                )
+
+                // Terceiro registro
+
+                RegistroEvolucao(
+                    titulo = "Autoconhecimento",
+                    descricao = "Segunda-feira • Concluída",
+                    pontos = "+30 pts"
+                )
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-
-            // 6. REGISTROS RECENTES
-
-            Text(
-                text = "Registros recentes",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF173D32)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-
-            // Primeiro registro
-
-            RegistroEvolucao(
-                titulo = "Missão de comunicação",
-                descricao = "Hoje • Concluída",
-                pontos = "+20 pts"
-            )
-
-            // Segundo registro
-
-            RegistroEvolucao(
-                titulo = "Organização pessoal",
-                descricao = "Ontem • Concluída",
-                pontos = "+15 pts"
-            )
-
-            // Terceiro registro
-
-            RegistroEvolucao(
-                titulo = "Autoconhecimento",
-                descricao = "Segunda-feira • Concluída",
-                pontos = "+30 pts"
-            )
-        }
-
-
-        // 7. MENU INFERIOR
-
-        NavigationBar(
-            containerColor = Color.White
-        ) {
-
-            NavigationBarItem(
-                selected = false,
-                onClick = {},
-                icon = {
-                    Text("⌂", fontSize = 22.sp)
-                },
-                label = { Text("Início") }
-            )
-
-            NavigationBarItem(
-                selected = true,
-                onClick = {},
-                icon = {
-                    Text("◉", fontSize = 22.sp)
-                },
-                label = { Text("Evolução") }
-            )
-
-            NavigationBarItem(
-                selected = false,
-                onClick = {},
-                icon = {
-                    Text("○", fontSize = 22.sp)
-                },
-                label = { Text("Perfil") }
-            )
         }
     }
-}
 
 
 // 8. COMPONENTE DOS REGISTROS
 
-@Composable
-fun RegistroEvolucao(
-    titulo: String,
-    descricao: String,
-    pontos: String
-) {
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
+    @Composable
+    fun RegistroEvolucao(
+        titulo: String,
+        descricao: String,
+        pontos: String
     ) {
 
-        Row(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(bottom = 10.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            )
         ) {
 
-            Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Column {
+
+                    Text(
+                        text = titulo,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF173D32)
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = descricao,
+                        fontSize = 12.sp,
+                        color = Color(0xFF65766E)
+                    )
+                }
 
                 Text(
-                    text = titulo,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF173D32)
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = descricao,
-                    fontSize = 12.sp,
-                    color = Color(0xFF65766E)
+                    text = pontos,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF36795C)
                 )
             }
-
-            Text(
-                text = pontos,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF36795C)
-            )
         }
     }
-}
 
 
 // 9. PREVIEW
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun EvolucaoScreenPreview() {
-    EvolucaoContent(onVoltar = {})
-}
+    @Preview(showBackground = true, showSystemUi = true)
+    @Composable
+    fun EvolucaoScreenPreview() {
+        EvolucaoContent(onVoltar = {})
+    }

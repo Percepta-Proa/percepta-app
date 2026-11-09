@@ -60,7 +60,7 @@ private fun PreparacaoFotoContent(
     Column (
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.LightGray)
+            .background(Color.White)
             .statusBarsPadding()
 
     ){

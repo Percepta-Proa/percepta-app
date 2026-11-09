@@ -60,7 +60,8 @@ val ajustes = listOf(
 
 @Composable
 fun PlanoDeAjusteScreen(
-    @Suppress("UNUSED_PARAMETER") flow: AnaliseFlowViewModel,
+    flow: AnaliseFlowViewModel,
+    onVerEvolucao: () -> Unit = {},
     onVoltar: () -> Unit
 ) {
     val experimentados: SnapshotStateList<Int> = remember { mutableStateListOf(1) }
@@ -189,23 +190,7 @@ fun PlanoDeAjusteScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Button(
-                    onClick = { onVoltar() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = VerdeAjuste)
-                ) {
-                    Text(
-                        text = "Registrar nova leitura",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-
-                TextButton(onClick = { onVoltar() }) {
+                TextButton(onClick = { onVerEvolucao() }) {
                     Text(
                         text = "Ver minha evolução",
                         fontSize = 14.sp,
