@@ -1,14 +1,20 @@
 package com.example.front_proa_percepta.ui.navigation
 
+import android.util.Log
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.example.front_proa_percepta.ui.components.NavBar
 import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
@@ -17,88 +23,105 @@ import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
+import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
 import com.example.front_proa_percepta.ui.screens.termo.TermoScreen
 
 // Mapa do app: quem leva para quem. So mexa aqui para ligar uma tela nova.
 @Composable
 fun PerceptaNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Rotas.INICIAL) {
+    val backStackEntry = navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry.value?.destination?.route
 
-        composable(Rotas.INICIAL) {
-            InicialScreen(
-                onIniciar = { navController.navigate(Rotas.TERMO) }
-            )
+    Scaffold(
+        bottomBar = {
+            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO)) {
+                NavBar(navController = navController)
+            }
         }
+    ) { innerPadding ->
+        NavHost(navController = navController, startDestination = Rotas.SPLASH, modifier = Modifier.padding(innerPadding)) {
 
-        composable(Rotas.TERMO) {
-            TermoScreen(
-                onContinue = {
-                    navController.navigate(Rotas.GRAFO_ANALISE)
+            composable(Rotas.SPLASH) {
+                SplashScreen(onLoading = {
+                    navController.navigate(Rotas.TERMO)
+                })
+            }
+
+            composable(Rotas.TERMO) {
+                TermoScreen(
+                    onContinue = {
+                        navController.navigate(Rotas.GRAFO_ANALISE)
+                    }
+                )
+            }
+
+            navigation(startDestination = Rotas.PREPARACAO_PASSO1, route = Rotas.GRAFO_ANALISE) {
+
+                composable(Rotas.PREPARACAO_PASSO1) { entry ->
+                    PreparacaoContextoObjetivoScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) },
+                        onVoltar = { navController.popBackStack() }
+                    )
                 }
-            )
-        }
 
-        navigation(startDestination = Rotas.PREPARACAO_PASSO1, route = Rotas.GRAFO_ANALISE) {
+                composable(Rotas.PREPARACAO_PASSO2) { entry ->
+                    PreparacaoFotoScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
 
-            composable(Rotas.PREPARACAO_PASSO1) { entry ->
-                PreparacaoContextoObjetivoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) },
-                    onVoltar = { navController.popBackStack() }
-                )
+                composable(Rotas.PROCESSAMENTO) { entry ->
+                    ProcessamentoScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        onConcluido = {
+                            // Tira o processamento da pilha: "voltar" no resultado leva a preparacao.
+                            navController.navigate(Rotas.RESULTADO) {
+                                popUpTo(Rotas.PREPARACAO_PASSO1)
+                            }
+                        },
+                    )
+                }
+
+                composable(Rotas.RESULTADO) { entry ->
+                    ResultadoScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        // Reavaliar volta para a preparacao, que ja tem objetivo e contexto escolhidos.
+                        onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
+                        onComparar = { navController.navigate(Rotas.COMPARACAO) },
+                        onVoltar = { navController.popBackStack() },
+                        onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
+                    )
+                }
+
+                composable(Rotas.PLANO_DE_AJUSTE) {entry ->
+                    PlanoDeAjusteScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        onVerEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
+
             }
+            navigation(startDestination = Rotas.INICIAL, route = Rotas.GRAFO_PRINCIPAL) {
+                composable(Rotas.INICIAL){ entry ->
+                    InicialScreen()
+                }
 
-            composable(Rotas.PREPARACAO_PASSO2) { entry ->
-                PreparacaoFotoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
-                    onVoltar = { navController.popBackStack() }
-                )
-            }
+                composable(Rotas.COMPARACAO) { entry ->
+                    ComparacaoScreen(
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
 
-            composable(Rotas.PROCESSAMENTO) { entry ->
-                ProcessamentoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onConcluido = {
-                        // Tira o processamento da pilha: "voltar" no resultado leva a preparacao.
-                        navController.navigate(Rotas.RESULTADO) {
-                            popUpTo(Rotas.PREPARACAO_PASSO1)
-                        }
-                    },
-                    onVoltar = { navController.popBackStack() }
-                )
-            }
+                composable(Rotas.EVOLUCAO) { entry ->
+                    EvolucaoScreen(
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
 
-            composable(Rotas.RESULTADO) { entry ->
-                ResultadoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    // Reavaliar volta para a preparacao, que ja tem objetivo e contexto escolhidos.
-                    onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
-                    onComparar = { navController.navigate(Rotas.COMPARACAO) },
-                    onVoltar = { navController.popBackStack() },
-                    onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
-                )
-            }
-
-            composable(Rotas.PLANO_DE_AJUSTE) {entry ->
-                PlanoDeAjusteScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onVoltar = { navController.popBackStack() }
-                )
-            }
-
-            composable(Rotas.COMPARACAO) { entry ->
-                ComparacaoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onVoltar = { navController.popBackStack() }
-                )
-            }
-
-            composable(Rotas.EVOLUCAO) { entry ->
-                EvolucaoScreen(
-                    flow = fluxoDaAnalise(entry, navController),
-                    onVoltar = { navController.popBackStack() }
-                )
             }
         }
     }

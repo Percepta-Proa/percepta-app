@@ -7,7 +7,6 @@ import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 // Card: Reavaliar. Compara o resultado atual com a analise anterior guardada no aparelho.
 @Composable
 fun ComparacaoScreen(
-    flow: AnaliseFlowViewModel,
     onVoltar: () -> Unit
 ) {
     TelaEmConstrucao(

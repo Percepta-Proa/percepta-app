@@ -69,12 +69,6 @@ fun TermoScreen(
             verticalAlignment = Alignment.CenterVertically
         ){
             Text(
-                text = "←",
-                fontSize = 24.sp,
-                color = Dark
-            )
-
-            Text(
                 text = "percepta",
                 fontWeight = FontWeight.Bold,
                 color = Green
