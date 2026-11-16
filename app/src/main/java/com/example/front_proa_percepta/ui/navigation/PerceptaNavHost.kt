@@ -20,6 +20,8 @@ import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
+import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
+import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
@@ -92,7 +94,19 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                         onComparar = { navController.navigate(Rotas.COMPARACAO) },
                         onVoltar = { navController.popBackStack() },
-                        onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
+                        onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) },
+                        onVerMissoes = { navController.navigate(Rotas.MISSOES) }
+                    )
+                }
+
+                composable(Rotas.MISSOES) { entry ->
+                    // ViewModel das missoes no mesmo grafo "analise": as missoes concluidas nao se perdem ao voltar.
+                    val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_ANALISE) }
+                    MissoesScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        viewModel = viewModel<MissoesViewModel>(viewModelStoreOwner = grafo),
+                        onVoltar = { navController.popBackStack() },
+                        onContinuar = { navController.navigate(Rotas.EVOLUCAO) }
                     )
                 }
 
