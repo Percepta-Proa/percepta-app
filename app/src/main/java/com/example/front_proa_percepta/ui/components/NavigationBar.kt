@@ -20,6 +20,13 @@ val pagesRoute = listOf(
         label = { Text("INICIAL") }
     ),
     NavBarItem(
+        route = Rotas.OFENSIVA,
+        icon = {
+            Text("🔥", fontSize = 22.sp)
+        },
+        label = { Text("OFENSIVA") }
+    ),
+    NavBarItem(
         route = Rotas.EVOLUCAO,
         icon = {
             Text("◉", fontSize = 22.sp)
