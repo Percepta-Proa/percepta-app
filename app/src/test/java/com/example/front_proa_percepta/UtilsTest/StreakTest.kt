@@ -2,8 +2,8 @@ package com.example.Percepta.UtilsTest
 
 import com.example.Percepta.utils.Ofensiva
 import com.example.Percepta.utils.calcularOfensiva
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import java.time.LocalDate
 
 class CalculoOfensivaTest {
