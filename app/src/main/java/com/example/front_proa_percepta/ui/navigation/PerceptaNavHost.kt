@@ -40,7 +40,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
     Scaffold(
         bottomBar = {
-            if(currentRoute in listOf(Rotas.INICIAL, Rotas.OFENSIVA, Rotas.EVOLUCAO)) {
+            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO)) {
                 NavBar(navController = navController)
             }
         }
@@ -125,8 +125,14 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
             }
             navigation(startDestination = Rotas.INICIAL, route = Rotas.GRAFO_PRINCIPAL) {
-                composable(Rotas.INICIAL){ entry ->
-                    InicialScreen()
+                composable(Rotas.INICIAL){
+                    InicialScreen(
+                        ofensivaViewModel = ofensivaViewModel,
+                        onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
+                        onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
+                        onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
+                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ }
+                    )
                 }
 
                 composable(Rotas.COMPARACAO) { entry ->
