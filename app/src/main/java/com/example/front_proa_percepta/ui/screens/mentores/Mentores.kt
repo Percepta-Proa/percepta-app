@@ -1,5 +1,6 @@
 package com.example.front_proa_percepta.ui.screens.mentores
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,7 +67,14 @@ data class Mentor(
     val id: String,
     val name: String,
     val roleAndFocus: String,
-    val category: MentorCategory
+    val category: MentorCategory,
+    val roleSummary: String,       // Texto curto exibido no card da lista
+    val roleDetail: String,        // Subtítulo exibido no modal (ex: "Especialista em RH · Voluntária")
+    val responseTime: String,      // Ex: "Responde em até 24h"
+    val feedbackCount: Int,        // Ex: 45
+    val howICanHelp: List<String>, // Lista de tópicos práticos
+    val contexts: List<String>,    // Tags de contextos
+    @param:DrawableRes val avatarRes: Int? = null // Opcional: R.drawable.foto_camila
 )
 
 data class MentorSection(
@@ -84,19 +92,49 @@ private val mockMentorSections = listOf(
                 id = "camila",
                 name = "Camila Andrade",
                 roleAndFocus = "Especialista em RH · Estruturar sua história profissional com clareza para entrevistas.",
-                category = MentorCategory.APRESENTACAO
+                category = MentorCategory.APRESENTACAO,
+                roleSummary = "Especialista em RH",
+                roleDetail = "Especialista em RH · Voluntária",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 45,
+                howICanHelp = listOf(
+                    "Estruturar sua história profissional",
+                    "Preparar respostas para entrevistas",
+                    "Destacar seus pontos fortes"
+                ),
+                contexts = listOf("Entrevistas", "Processos seletivos")
             ),
             Mentor(
                 id = "lucas",
                 name = "Lucas Mendes",
                 roleAndFocus = "Mentor de Carreira Jovem · Apresentações autênticas para dinâmicas e seleções.",
-                category = MentorCategory.APRESENTACAO
+                category = MentorCategory.APRESENTACAO,
+                roleSummary = "Mentor de Carreira Jovem",
+                roleDetail = "Mentor de Carreira Jovem · Voluntário",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 32,
+                howICanHelp = listOf(
+                    "Preparar apresentações pessoais",
+                    "Participar de dinâmicas",
+                    "Comunicar sua trajetória com autenticidade"
+                ),
+                contexts = listOf("Dinâmicas", "Seleções")
             ),
             Mentor(
                 id = "juliana",
                 name = "Juliana Ribeiro",
                 roleAndFocus = "Analista de Talentos · Organiza pontos fortes para causar uma boa primeira impressão.",
-                category = MentorCategory.APRESENTACAO
+                category = MentorCategory.APRESENTACAO,
+                roleSummary = "Analista de Talentos",
+                roleDetail = "Analista de Talentos · Voluntária",
+                responseTime = "Responde em até 48h",
+                feedbackCount = 28,
+                howICanHelp = listOf(
+                    "Identificar pontos fortes",
+                    "Criar uma primeira impressão marcante",
+                    "Organizar sua apresentação pessoal"
+                ),
+                contexts = listOf("Entrevistas", "Networking")
             )
         )
     ),
@@ -108,19 +146,49 @@ private val mockMentorSections = listOf(
                 id = "mariana",
                 name = "Mariana Costa",
                 roleAndFocus = "Avaliadora de Startups · Sintetiza ideias e projetos em pitches de 1 a 3 minutos.",
-                category = MentorCategory.PITCH
+                category = MentorCategory.PITCH,
+                roleSummary = "Avaliadora de Startups",
+                roleDetail = "Avaliadora de Startups · Voluntária",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 51,
+                howICanHelp = listOf(
+                    "Estruturar pitches curtos",
+                    "Sintetizar ideias e projetos",
+                    "Apresentar propostas com clareza"
+                ),
+                contexts = listOf("Startups", "Apresentações")
             ),
             Mentor(
                 id = "rafael",
                 name = "Rafael Teixeira",
                 roleAndFocus = "Product Manager · Destaca problema, solução e impacto do projeto com foco no público.",
-                category = MentorCategory.PITCH
+                category = MentorCategory.PITCH,
+                roleSummary = "Product Manager",
+                roleDetail = "Product Manager · Voluntário",
+                responseTime = "Responde em até 48h",
+                feedbackCount = 37,
+                howICanHelp = listOf(
+                    "Definir problema e solução",
+                    "Evidenciar o impacto do projeto",
+                    "Adaptar o pitch ao público"
+                ),
+                contexts = listOf("Projetos", "Startups")
             ),
             Mentor(
                 id = "gabriel",
                 name = "Gabriel Oliveira",
                 roleAndFocus = "Coordenador de Inovação · Narrativas persuasivas e estruturação visual.",
-                category = MentorCategory.PITCH
+                category = MentorCategory.PITCH,
+                roleSummary = "Coordenador de Inovação",
+                roleDetail = "Coordenador de Inovação · Voluntário",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 42,
+                howICanHelp = listOf(
+                    "Construir narrativas persuasivas",
+                    "Organizar a estrutura visual",
+                    "Apresentar ideias inovadoras"
+                ),
+                contexts = listOf("Inovação", "Apresentações")
             )
         )
     ),
@@ -132,19 +200,49 @@ private val mockMentorSections = listOf(
                 id = "beatriz",
                 name = "Beatriz Nogueira",
                 roleAndFocus = "Fonoaudióloga · Trabalha ritmo, respiração e projeção vocal para falar com calma.",
-                category = MentorCategory.COMUNICACAO
+                category = MentorCategory.COMUNICACAO,
+                roleSummary = "Fonoaudióloga",
+                roleDetail = "Fonoaudióloga · Voluntária",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 63,
+                howICanHelp = listOf(
+                    "Trabalhar ritmo e respiração",
+                    "Projetar a voz com clareza",
+                    "Falar com mais calma"
+                ),
+                contexts = listOf("Oratória", "Apresentações")
             ),
             Mentor(
                 id = "tiago",
                 name = "Tiago Santana",
                 roleAndFocus = "Facilitador · Ajuda a controlar o nervosismo e a usar postura e gestos a favor da fala.",
-                category = MentorCategory.COMUNICACAO
+                category = MentorCategory.COMUNICACAO,
+                roleSummary = "Facilitador",
+                roleDetail = "Facilitador · Voluntário",
+                responseTime = "Responde em até 48h",
+                feedbackCount = 29,
+                howICanHelp = listOf(
+                    "Controlar o nervosismo",
+                    "Usar postura e gestos",
+                    "Ganhar confiança ao falar"
+                ),
+                contexts = listOf("Oratória", "Conversas")
             ),
             Mentor(
                 id = "larissa",
                 name = "Larissa Nogueira",
                 roleAndFocus = "Professora de Expressão Verbal · Fluidez, clareza e presença para apresentações.",
-                category = MentorCategory.COMUNICACAO
+                category = MentorCategory.COMUNICACAO,
+                roleSummary = "Professora de Expressão Verbal",
+                roleDetail = "Professora de Expressão Verbal · Voluntária",
+                responseTime = "Responde em até 24h",
+                feedbackCount = 46,
+                howICanHelp = listOf(
+                    "Desenvolver fluidez e clareza",
+                    "Fortalecer sua presença",
+                    "Preparar apresentações"
+                ),
+                contexts = listOf("Apresentações", "Oratória")
             )
         )
     )
@@ -153,9 +251,11 @@ private val mockMentorSections = listOf(
 @Composable
 fun MentoresScreen(
     onBackClick: () -> Unit = {},
-    onMentorClick: (Mentor) -> Unit = {}
+    onMentorClick: (Mentor) -> Unit = {},
+    onRequestFeedbackClick: (Mentor) -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf(MentorCategory.TODOS) }
+    var selectedMentor by remember { mutableStateOf<Mentor?>(null) }
 
     val visibleSections = if (selectedCategory == MentorCategory.TODOS) {
         mockMentorSections
@@ -204,16 +304,31 @@ fun MentoresScreen(
                         Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                             MentorCategoryBlock(
                                 section = section,
-                                onMentorClick = onMentorClick
+                                onMentorClick = { mentor ->
+                                    selectedMentor = mentor
+                                    onMentorClick(mentor)
+                                }
                             )
                         }
                     }
+
                 }
             }
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
             }
+        }
+
+        selectedMentor?.let { mentor ->
+            MentorDetailBottomSheet(
+                mentor = mentor,
+                onDismiss = { selectedMentor = null },
+                onRequestFeedbackClick = {
+                    selectedMentor = null
+                    onRequestFeedbackClick(it)
+                }
+            )
         }
     }
 }
@@ -564,12 +679,21 @@ private fun MentorRowItem(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Lucide.PersonStanding,
-                    contentDescription = mentor.name,
-                    tint = Color(0xFF94A3B8),
-                    modifier = Modifier.size(22.dp)
-                )
+                        mentor.avatarRes?.let { avatar ->
+                            Image(
+                                painter = painterResource(avatar),
+                                contentDescription = mentor.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                            )
+                        } ?: Icon(
+                            imageVector = Lucide.PersonStanding,
+                            contentDescription = mentor.name,
+                            tint = Color(0xFF94A3B8),
+                            modifier = Modifier.size(22.dp)
+                        )
             }
 
             Box(
@@ -593,10 +717,16 @@ private fun MentorRowItem(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = mentor.roleAndFocus,
+                text = mentor.roleSummary,
                 fontSize = 11.5.sp,
                 lineHeight = 15.sp,
                 color = PerceptaSlate
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = mentor.responseTime,
+                fontSize = 10.5.sp,
+                color = PerceptaMuted
             )
         }
     }
