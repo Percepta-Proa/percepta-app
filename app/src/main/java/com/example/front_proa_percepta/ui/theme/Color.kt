@@ -6,7 +6,8 @@ import androidx.compose.ui.graphics.Color
 val CorTitulo = Color(0xFF24342D)
 val CorSubTitulo = Color(0xFF7C8C84)
 val CorFundo = Color(0xFFFFFFFF)
-val VerdePercepta = Color(0xFF3D916F)
+val VerdePercepta = Color(0xFF2E7D32)
+val VerdePerceptaSecundario = Color(0xFF1B5E20)
 
 val BordaPercepta = Color(0xFFDDE8E1)
 val FundoRodape = Color(0xFFF9FCFA)

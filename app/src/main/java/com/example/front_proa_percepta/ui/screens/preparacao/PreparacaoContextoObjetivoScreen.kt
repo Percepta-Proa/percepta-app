@@ -2,6 +2,8 @@
 package com.example.front_proa_percepta.ui.screens.preparacao
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +19,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-import com.example.front_proa_percepta.ui.theme.FundoDesabilitado
-import com.example.front_proa_percepta.ui.theme.FundoSelecao
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
-import com.example.front_proa_percepta.ui.theme.FundoRodape
 import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.FundoDesabilitado
+import com.example.front_proa_percepta.ui.theme.FundoRodape
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 @Composable
@@ -82,8 +82,7 @@ fun PreparacaoContextoObjetivoScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(CorFundo)
-        )
-     {
+    ) {
         // Cabeçalho
         Row(
             modifier = Modifier
@@ -97,7 +96,7 @@ fun PreparacaoContextoObjetivoScreen(
                 contentDescription = "Voltar",
                 tint = CorSubTitulo,
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(22.dp)
                     .clickable(onClick = onVoltar)
             )
 
@@ -106,13 +105,14 @@ fun PreparacaoContextoObjetivoScreen(
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 color = CorTitulo
             )
 
             Text(
                 text = "1 de 4",
                 fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
                 color = CorSubTitulo
             )
         }
@@ -122,14 +122,14 @@ fun PreparacaoContextoObjetivoScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 20.dp)
                 .padding(top = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
                 text = "Como você quer\nse apresentar?",
-                fontSize = 23.sp,
-                lineHeight = 26.sp,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = CorTitulo
             )
@@ -151,114 +151,66 @@ fun PreparacaoContextoObjetivoScreen(
             ) {
                 Text(
                     text = "IMAGEM DESEJADA",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
                     color = CorSubTitulo
                 )
 
                 Text(
                     text = "${estado.imagensSelecionadas.size} de 2 opções",
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
                     color = CorSubTitulo
                 )
             }
 
-            // Opções em duas colunas
+            // Opções simétricas em duas colunas com animação de 150ms
             Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 opcoesImagem.chunked(2).forEach { linha ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         linha.forEach { opcao ->
-                            val selecionada =
-                                opcao in estado.imagensSelecionadas
+                            val selecionada = opcao in estado.imagensSelecionadas
 
-                            Surface(
+                            ChipOpcao(
+                                opcao = opcao,
+                                selecionada = selecionada,
+                                onClick = { preparacaoViewModel.alternarImagem(opcao) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(36.dp)
-                                    .clickable {
-                                        preparacaoViewModel.alternarImagem(opcao)
-                                    },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (selecionada) {
-                                    FundoSelecao
-                                } else {
-                                    Color.White
-                                },
-                                border = BorderStroke(
-                                    width = 1.dp,
-                                    color = if (selecionada) {
-                                        VerdePercepta
-                                    } else {
-                                        BordaPercepta
-                                    }
-                                )
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = opcao,
-                                        fontSize = 12.sp,
-                                        color = if (selecionada) {
-                                            VerdePercepta
-                                        } else {
-                                            CorTitulo
-                                        },
-                                        fontWeight = if (selecionada) {
-                                            FontWeight.SemiBold
-                                        } else {
-                                            FontWeight.Normal
-                                        }
-                                    )
-
-                                    if (selecionada) {
-                                        Icon(
-                                            imageVector = Icons.Default.CheckCircle,
-                                            contentDescription = "Selecionada",
-                                            tint = VerdePercepta,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                    }
-                                }
-                            }
+                                    .height(44.dp)
+                            )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = "EM QUAL MOMENTO?",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
                 color = CorSubTitulo
             )
 
-            // Cartão de contexto
+            // Cartão de contexto modernizado
             Box {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            menuContextoAberto = true
-                        },
-                    shape = RoundedCornerShape(16.dp),
+                        .clickable { menuContextoAberto = true },
+                    shape = RoundedCornerShape(18.dp),
                     color = Color.White,
                     border = BorderStroke(1.dp, BordaPercepta)
                 ) {
                     Column(
-                        modifier = Modifier.padding(13.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically
@@ -266,17 +218,16 @@ fun PreparacaoContextoObjetivoScreen(
                             Icon(
                                 imageVector = Icons.Default.WorkOutline,
                                 contentDescription = null,
-                                tint = CorSubTitulo,
-                                modifier = Modifier.size(18.dp)
+                                tint = VerdePercepta,
+                                modifier = Modifier.size(20.dp)
                             )
 
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
 
                             Text(
-                                text = estado.contextoSelecionado
-                                    ?: "Selecione um contexto",
+                                text = estado.contextoSelecionado ?: "Selecione um contexto",
                                 modifier = Modifier.weight(1f),
-                                fontSize = 13.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = CorTitulo
                             )
@@ -294,7 +245,7 @@ fun PreparacaoContextoObjetivoScreen(
                             } else {
                                 "Contexto escolhido para orientar sua análise."
                             },
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             lineHeight = 16.sp,
                             color = CorSubTitulo
                         )
@@ -303,9 +254,7 @@ fun PreparacaoContextoObjetivoScreen(
 
                 DropdownMenu(
                     expanded = menuContextoAberto,
-                    onDismissRequest = {
-                        menuContextoAberto = false
-                    },
+                    onDismissRequest = { menuContextoAberto = false },
                     modifier = Modifier.background(Color.White)
                 ) {
                     contextos.forEach { contexto ->
@@ -313,7 +262,8 @@ fun PreparacaoContextoObjetivoScreen(
                             text = {
                                 Text(
                                     text = contexto,
-                                    color = CorTitulo
+                                    color = CorTitulo,
+                                    fontWeight = FontWeight.Medium
                                 )
                             },
                             onClick = {
@@ -328,18 +278,18 @@ fun PreparacaoContextoObjetivoScreen(
             Text(
                 text = "A intenção é sua. O Percepta só ajuda a encontrar caminhos para expressá-la.",
                 fontSize = 11.sp,
-                lineHeight = 16.sp,
+                lineHeight = 15.sp,
                 color = CorSubTitulo
             )
         }
 
-        // Rodapé
+        // Rodapé modernizado
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(FundoRodape)
-                .padding(horizontal = 16.dp)
-                .padding(top = 10.dp, bottom = 8.dp),
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
@@ -347,8 +297,8 @@ fun PreparacaoContextoObjetivoScreen(
                 enabled = estado.podeContinuar,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .height(50.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePercepta,
                     contentColor = Color.White,
@@ -358,18 +308,69 @@ fun PreparacaoContextoObjetivoScreen(
             ) {
                 Text(
                     text = "Continuar",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(7.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "Você pode mudar de ideia a qualquer momento.",
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 color = CorSubTitulo
             )
+        }
+    }
+}
+
+@Composable
+private fun ChipOpcao(
+    opcao: String,
+    selecionada: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor by animateColorAsState(
+        targetValue = if (selecionada) FundoSelecao else Color.White,
+        animationSpec = tween(durationMillis = 150),
+        label = "chipBg"
+    )
+
+    val borderColor by animateColorAsState(
+        targetValue = if (selecionada) VerdePercepta else BordaPercepta,
+        animationSpec = tween(durationMillis = 150),
+        label = "chipBorder"
+    )
+
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = backgroundColor,
+        border = BorderStroke(width = 1.5.dp, color = borderColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = opcao,
+                fontSize = 13.sp,
+                color = if (selecionada) VerdePercepta else CorTitulo,
+                fontWeight = if (selecionada) FontWeight.Bold else FontWeight.Medium
+            )
+
+            if (selecionada) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = "Selecionada",
+                    tint = VerdePercepta,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }

@@ -9,6 +9,7 @@ object Rotas {
     const val GRAFO_ANALISE = "analise"
     const val PREPARACAO_PASSO1 = "preparacao1"
     const val PREPARACAO_PASSO2 = "preparacao2"
+    const val CAMERA = "camera"
 
     const val PROCESSAMENTO = "processamento"
     const val RESULTADO = "resultado"
