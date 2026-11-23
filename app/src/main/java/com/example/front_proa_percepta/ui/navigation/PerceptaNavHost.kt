@@ -1,6 +1,5 @@
 package com.example.front_proa_percepta.ui.navigation
 
-import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -22,6 +21,8 @@ import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
+import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
+import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaViewModel
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
@@ -33,6 +34,9 @@ import com.example.front_proa_percepta.ui.screens.termo.TermoScreen
 fun PerceptaNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
+
+    // ViewModel da ofensiva no nivel do app: Missoes registra, Ofensiva exibe, os dois usam o mesmo objeto.
+    val ofensivaViewModel: OfensivaViewModel = viewModel()
 
     Scaffold(
         bottomBar = {
@@ -106,7 +110,8 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         flow = fluxoDaAnalise(entry, navController),
                         viewModel = viewModel<MissoesViewModel>(viewModelStoreOwner = grafo),
                         onVoltar = { navController.popBackStack() },
-                        onContinuar = { navController.navigate(Rotas.EVOLUCAO) }
+                        onMissaoConcluida = ofensivaViewModel::registrarConclusaoHoje,
+                        onContinuar = { navController.navigate(Rotas.OFENSIVA) }
                     )
                 }
 
@@ -120,13 +125,27 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
             }
             navigation(startDestination = Rotas.INICIAL, route = Rotas.GRAFO_PRINCIPAL) {
-                composable(Rotas.INICIAL){ entry ->
-                    InicialScreen()
+                composable(Rotas.INICIAL){
+                    InicialScreen(
+                        ofensivaViewModel = ofensivaViewModel,
+                        onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
+                        onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
+                        onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
+                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ }
+                    )
                 }
 
                 composable(Rotas.COMPARACAO) { entry ->
                     ComparacaoScreen(
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rotas.OFENSIVA) {
+                    OfensivaScreen(
+                        viewModel = ofensivaViewModel,
+                        onVoltar = { navController.popBackStack() },
+                        onContinuar = { navController.navigate(Rotas.EVOLUCAO) }
                     )
                 }
 

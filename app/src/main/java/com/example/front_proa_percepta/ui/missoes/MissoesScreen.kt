@@ -60,7 +60,8 @@ fun MissoesScreen(
     viewModel: MissoesViewModel,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
-    onContinuar: () -> Unit = {}
+    onContinuar: () -> Unit = {},
+    onMissaoConcluida: () -> Unit = {}
 ) {
     val resultado by flow.resultado.collectAsState()
     val estado by viewModel.uiState.collectAsState()
@@ -70,7 +71,13 @@ fun MissoesScreen(
 
     MissoesContent(
         estado = estado,
-        onConcluir = viewModel::alternarConclusao,
+        onConcluir = { id ->
+            val missaoAntes = (estado as? MissoesUiState.Sucesso)?.missoes?.find { it.id == id }
+            viewModel.alternarConclusao(id)
+            if (missaoAntes != null && !missaoAntes.concluida) {
+                onMissaoConcluida()
+            }
+        },
         onTentarNovamente = { viewModel.gerar(resultado, forcar = true) },
         onVoltar = onVoltar,
         onContinuar = onContinuar,

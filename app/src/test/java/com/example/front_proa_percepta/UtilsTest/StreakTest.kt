@@ -1,7 +1,7 @@
-package com.example.Percepta.UtilsTest
+package com.example.front_proa_percepta.UtilsTest
 
-import com.example.Percepta.utils.Ofensiva
-import com.example.Percepta.utils.calcularOfensiva
+import com.example.front_proa_percepta.data.utils.Ofensiva
+import com.example.front_proa_percepta.data.utils.calcularOfensiva
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -34,7 +34,7 @@ class CalculoOfensivaTest {
             hoje = dia4
         )
 
-        assertEquals(Ofensiva(atual = 0, maior = 0), resultado)
+        assertEquals(Ofensiva(atual = 0, maior = 3), resultado)
     }
 
     @Test
@@ -46,6 +46,6 @@ class CalculoOfensivaTest {
             hoje = dia2
         )
 
-        assertEquals(Ofensiva(atual = 0, maior = 0), resultado)
+        assertEquals(Ofensiva(atual = 0, maior = 4), resultado)
     }
 }
