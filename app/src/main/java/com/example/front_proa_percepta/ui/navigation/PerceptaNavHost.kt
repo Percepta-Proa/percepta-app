@@ -19,6 +19,7 @@ import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
+import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
@@ -40,7 +41,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
     Scaffold(
         bottomBar = {
-            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO)) {
+            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
                 NavBar(navController = navController)
             }
         }
@@ -152,6 +153,12 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 composable(Rotas.EVOLUCAO) { entry ->
                     EvolucaoScreen(
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rotas.MENTORES) {
+                    MentoresScreen(
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
 

@@ -1,0 +1,617 @@
+package com.example.front_proa_percepta.ui.screens.mentores
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Briefcase
+import com.composables.icons.lucide.ChevronLeft
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.PersonStanding
+import com.composables.icons.lucide.Sparkles
+import com.composables.icons.lucide.Trophy
+import com.example.front_proa_percepta.R
+import com.example.front_proa_percepta.ui.theme.FrontProaPerceptaTheme
+
+// Paleta oficial Percepta
+private val PerceptaBg = Color(0xFFF4F5FA)
+private val PerceptaDeepBlue = Color(0xFF0B2D4A)
+private val PerceptaSlate = Color(0xFF334155)
+private val PerceptaMuted = Color(0xFF64748B)
+private val PerceptaPurple = Color(0xFF6D4FD8)
+private val PerceptaLavender = Color(0xFFEFE9FF)
+private val PerceptaActiveFilterBg = Color(0xFFF8F7FF)
+private val PerceptaTeal = Color(0xFF2CA58D)
+private val PerceptaMint = Color(0xFFB5E8D8)
+private val PerceptaDivider = Color(0xFFE2E8F0)
+
+enum class MentorCategory(
+    val label: String,
+    val icon: ImageVector?
+) {
+    TODOS("Todos", Lucide.Sparkles),
+    APRESENTACAO("Apresentação\npessoal", Lucide.PersonStanding),
+    PITCH("Pitch", Lucide.Briefcase),
+    COMUNICACAO("Comunicação\ne oratória", null)
+}
+
+data class Mentor(
+    val id: String,
+    val name: String,
+    val roleAndFocus: String,
+    val category: MentorCategory
+)
+
+data class MentorSection(
+    val category: MentorCategory,
+    val title: String,
+    val mentors: List<Mentor>
+)
+
+private val mockMentorSections = listOf(
+    MentorSection(
+        category = MentorCategory.APRESENTACAO,
+        title = "Apresentação pessoal",
+        mentors = listOf(
+            Mentor(
+                id = "camila",
+                name = "Camila Andrade",
+                roleAndFocus = "Especialista em RH · Estruturar sua história profissional com clareza para entrevistas.",
+                category = MentorCategory.APRESENTACAO
+            ),
+            Mentor(
+                id = "lucas",
+                name = "Lucas Mendes",
+                roleAndFocus = "Mentor de Carreira Jovem · Apresentações autênticas para dinâmicas e seleções.",
+                category = MentorCategory.APRESENTACAO
+            ),
+            Mentor(
+                id = "juliana",
+                name = "Juliana Ribeiro",
+                roleAndFocus = "Analista de Talentos · Organiza pontos fortes para causar uma boa primeira impressão.",
+                category = MentorCategory.APRESENTACAO
+            )
+        )
+    ),
+    MentorSection(
+        category = MentorCategory.PITCH,
+        title = "Pitch",
+        mentors = listOf(
+            Mentor(
+                id = "mariana",
+                name = "Mariana Costa",
+                roleAndFocus = "Avaliadora de Startups · Sintetiza ideias e projetos em pitches de 1 a 3 minutos.",
+                category = MentorCategory.PITCH
+            ),
+            Mentor(
+                id = "rafael",
+                name = "Rafael Teixeira",
+                roleAndFocus = "Product Manager · Destaca problema, solução e impacto do projeto com foco no público.",
+                category = MentorCategory.PITCH
+            ),
+            Mentor(
+                id = "gabriel",
+                name = "Gabriel Oliveira",
+                roleAndFocus = "Coordenador de Inovação · Narrativas persuasivas e estruturação visual.",
+                category = MentorCategory.PITCH
+            )
+        )
+    ),
+    MentorSection(
+        category = MentorCategory.COMUNICACAO,
+        title = "Comunicação e oratória",
+        mentors = listOf(
+            Mentor(
+                id = "beatriz",
+                name = "Beatriz Nogueira",
+                roleAndFocus = "Fonoaudióloga · Trabalha ritmo, respiração e projeção vocal para falar com calma.",
+                category = MentorCategory.COMUNICACAO
+            ),
+            Mentor(
+                id = "tiago",
+                name = "Tiago Santana",
+                roleAndFocus = "Facilitador · Ajuda a controlar o nervosismo e a usar postura e gestos a favor da fala.",
+                category = MentorCategory.COMUNICACAO
+            ),
+            Mentor(
+                id = "larissa",
+                name = "Larissa Nogueira",
+                roleAndFocus = "Professora de Expressão Verbal · Fluidez, clareza e presença para apresentações.",
+                category = MentorCategory.COMUNICACAO
+            )
+        )
+    )
+)
+
+@Composable
+fun MentoresScreen(
+    onBackClick: () -> Unit = {},
+    onMentorClick: (Mentor) -> Unit = {}
+) {
+    var selectedCategory by remember { mutableStateOf(MentorCategory.TODOS) }
+
+    val visibleSections = if (selectedCategory == MentorCategory.TODOS) {
+        mockMentorSections
+    } else {
+        mockMentorSections.filter { it.category == selectedCategory }
+    }
+
+    Scaffold(
+        containerColor = PerceptaBg,
+        topBar = {
+            MentoresTopBar(onBackClick = onBackClick)
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                HeroHeaderSection()
+            }
+
+            item {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    WeeklyChallengeCard(
+                        completedCount = 1,
+                        totalCount = 3
+                    )
+                }
+            }
+
+            item {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    CategoryFilterBar(
+                        selectedCategory = selectedCategory,
+                        onSelectCategory = { selectedCategory = it }
+                    )
+                }
+            }
+
+            item(key = "mentor_sections") {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    visibleSections.forEach { section ->
+                        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            MentorCategoryBlock(
+                                section = section,
+                                onMentorClick = onMentorClick
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MentoresTopBar(onBackClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Surface(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onBackClick),
+            shape = CircleShape,
+            color = Color(0xFFEAECEF)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Lucide.ChevronLeft,
+                    contentDescription = "Voltar",
+                    tint = Color(0xFF1E293B),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        Text(
+            text = "Mentores",
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = PerceptaDeepBlue
+        )
+
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = PerceptaLavender
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = Lucide.Sparkles,
+                    contentDescription = null,
+                    tint = PerceptaPurple,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = "Nível 2 · 120 pts",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = PerceptaPurple
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroHeaderSection() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, top = 4.dp, bottom = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.58f)
+                .align(Alignment.CenterStart)
+        ) {
+            Text(
+                text = "Conecte-se com\nquem entende.",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 27.sp,
+                color = PerceptaDeepBlue
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Tire dúvidas, receba orientações e evolua com a ajuda de mentores e voluntários do Percepta.",
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = PerceptaSlate
+            )
+        }
+
+        Image(
+            painter = painterResource(id = R.mipmap.camaleao_foreground),
+            contentDescription = "Mascote Camaleão Percepta",
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.CenterEnd,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(165.dp)
+                .graphicsLayer(
+                    scaleX = 1.35f, // Ajuste o zoom aqui (ex: 1.2f, 1.35f, 1.5f)
+                    scaleY = 1.35f,
+                    translationX = 125f,
+                    transformOrigin = TransformOrigin(1f, 0.5f) // Cresce a partir da borda direita
+                )
+        )
+    }
+}
+
+@Composable
+private fun WeeklyChallengeCard(
+    completedCount: Int,
+    totalCount: Int
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(PerceptaLavender),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Lucide.Trophy,
+                            contentDescription = null,
+                            tint = PerceptaPurple,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    Text(
+                        text = "DESAFIO DA SEMANA",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.5.sp,
+                        color = PerceptaPurple
+                    )
+                }
+
+                Text(
+                    text = "No seu tempo",
+                    fontSize = 11.sp,
+                    color = PerceptaMuted
+                )
+            }
+
+            LinearProgressIndicator(
+                progress = { completedCount.toFloat() / totalCount.toFloat() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape),
+                color = PerceptaTeal,
+                trackColor = PerceptaMint
+            )
+
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append("$completedCount")
+                    }
+                    append(" de $totalCount conversas concluídas")
+                },
+                fontSize = 12.sp,
+                color = Color(0xFF1E293B)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryFilterBar(
+    selectedCategory: MentorCategory,
+    onSelectCategory: (MentorCategory) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            MentorCategory.entries.forEach { category ->
+                val isSelected = category == selectedCategory
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(68.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable { onSelectCategory(category) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (isSelected) PerceptaActiveFilterBg else Color.Transparent,
+                    border = if (isSelected) BorderStroke(1.5.dp, PerceptaPurple) else null
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        category.icon?.let { icon ->
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = category.label,
+                                tint = PerceptaPurple,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        } ?: Spacer(modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = category.label,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isSelected) PerceptaDeepBlue else PerceptaSlate,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MentorCategoryBlock(
+    section: MentorSection,
+    onMentorClick: (Mentor) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Cabeçalho da Categoria
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(PerceptaLavender),
+                    contentAlignment = Alignment.Center
+                ) {
+                    section.category.icon?.let { icon ->
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = PerceptaPurple,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    } ?: Spacer(modifier = Modifier.size(14.dp))
+                }
+                Text(
+                    text = section.title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = PerceptaDeepBlue
+                )
+            }
+
+            Text(
+                text = "${section.mentors.size} mentores",
+                fontSize = 11.5.sp,
+                color = PerceptaMuted
+            )
+        }
+
+        // Lista de Mentores da Categoria
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = Color.White
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                section.mentors.forEachIndexed { index, mentor ->
+                    MentorRowItem(
+                        mentor = mentor,
+                        onClick = { onMentorClick(mentor) }
+                    )
+                    if (index < section.mentors.lastIndex) {
+                        HorizontalDivider(
+                            color = PerceptaDivider,
+                            thickness = 0.8.dp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MentorRowItem(
+    mentor: Mentor,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Avatar tracejado com indicador verde
+        Box(modifier = Modifier.size(46.dp)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .background(Color(0xFFF8FAFC))
+                    .drawBehind {
+                        drawCircle(
+                            color = Color(0xFF94A3B8),
+                            style = Stroke(
+                                width = 1.4.dp.toPx(),
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
+                            )
+                        )
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Lucide.PersonStanding,
+                    contentDescription = mentor.name,
+                    tint = Color(0xFF94A3B8),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(13.dp)
+                    .align(Alignment.BottomEnd)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .padding(1.5.dp)
+                    .clip(CircleShape)
+                    .background(PerceptaTeal)
+            )
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = mentor.name,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PerceptaDeepBlue
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = mentor.roleAndFocus,
+                fontSize = 11.5.sp,
+                lineHeight = 15.sp,
+                color = PerceptaSlate
+            )
+        }
+    }
+}
+
+@Preview(
+    name = "Tela de Mentores",
+    showBackground = true,
+    showSystemUi = true,
+    widthDp = 375,
+    heightDp = 840
+)
+@Composable
+private fun MentoresScreenPreview() {
+    FrontProaPerceptaTheme {
+        MentoresScreen()
+    }
+}
