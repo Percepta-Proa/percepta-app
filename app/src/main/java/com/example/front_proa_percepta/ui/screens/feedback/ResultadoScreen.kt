@@ -51,13 +51,14 @@ fun ResultadoScreen(
     onComparar: () -> Unit,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
-    onVerAjustes: () -> Unit = {}
+    onVerAjustes: () -> Unit = {},
+    onVerMissoes: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = CorFundo,
         topBar = { ResultadoNav(onVoltar = onVoltar) },
-        bottomBar = { ResultadoFooter(onVerAjustes = onVerAjustes) }
+        bottomBar = { ResultadoFooter(onVerAjustes = onVerAjustes, onVerMissoes = onVerMissoes) }
     ) { innerPadding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -171,6 +172,7 @@ fun ResultadoNav(
 @Composable
 fun ResultadoFooter(
     onVerAjustes: () -> Unit,
+    onVerMissoes: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -196,9 +198,11 @@ fun ResultadoFooter(
             Text("Ver meus ajustes", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
         Text(
-            "3 sugestões simples para experimentar",
+            "Ver minhas missões",
             fontSize = 12.sp,
-            color = CorSubTitulo
+            fontWeight = FontWeight.Medium,
+            color = VerdePercepta,
+            modifier = Modifier.clickable { onVerMissoes() }
         )
     }
 }

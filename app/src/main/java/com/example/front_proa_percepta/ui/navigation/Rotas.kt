@@ -21,6 +21,8 @@ object Rotas {
     const val INICIAL = "inicial"
     const val EVOLUCAO = "evolucao"
 
+    const val OFENSIVA = "ofensiva"
+
     const val COMPARACAO = "comparacao"
     const val MISSOES = "missoes"
 }

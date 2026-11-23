@@ -25,6 +25,10 @@ import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
+import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
+import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
+import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
+import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaViewModel
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
@@ -36,6 +40,9 @@ import com.example.front_proa_percepta.ui.screens.termo.TermoScreen
 fun PerceptaNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
+
+    // ViewModel da ofensiva no nivel do app: Missoes registra, Ofensiva exibe, os dois usam o mesmo objeto.
+    val ofensivaViewModel: OfensivaViewModel = viewModel()
 
     Scaffold(
         bottomBar = {
@@ -112,7 +119,20 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                         onComparar = { navController.navigate(Rotas.COMPARACAO) },
                         onVoltar = { navController.popBackStack() },
-                        onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) }
+                        onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) },
+                        onVerMissoes = { navController.navigate(Rotas.MISSOES) }
+                    )
+                }
+
+                composable(Rotas.MISSOES) { entry ->
+                    // ViewModel das missoes no mesmo grafo "analise": as missoes concluidas nao se perdem ao voltar.
+                    val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_ANALISE) }
+                    MissoesScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        viewModel = viewModel<MissoesViewModel>(viewModelStoreOwner = grafo),
+                        onVoltar = { navController.popBackStack() },
+                        onMissaoConcluida = ofensivaViewModel::registrarConclusaoHoje,
+                        onContinuar = { navController.navigate(Rotas.OFENSIVA) }
                     )
                 }
 
@@ -126,13 +146,27 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
             }
             navigation(startDestination = Rotas.INICIAL, route = Rotas.GRAFO_PRINCIPAL) {
-                composable(Rotas.INICIAL){ entry ->
-                    InicialScreen()
+                composable(Rotas.INICIAL){
+                    InicialScreen(
+                        ofensivaViewModel = ofensivaViewModel,
+                        onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
+                        onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
+                        onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
+                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ }
+                    )
                 }
 
                 composable(Rotas.COMPARACAO) { entry ->
                     ComparacaoScreen(
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rotas.OFENSIVA) {
+                    OfensivaScreen(
+                        viewModel = ofensivaViewModel,
+                        onVoltar = { navController.popBackStack() },
+                        onContinuar = { navController.navigate(Rotas.EVOLUCAO) }
                     )
                 }
 
