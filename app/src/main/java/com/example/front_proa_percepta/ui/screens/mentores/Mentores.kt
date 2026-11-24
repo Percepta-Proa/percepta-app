@@ -248,6 +248,9 @@ private val mockMentorSections = listOf(
     )
 )
 
+fun findMentorById(id: String): Mentor? =
+    mockMentorSections.asSequence().flatMap { it.mentors.asSequence() }.firstOrNull { it.id == id }
+
 @Composable
 fun MentoresScreen(
     onBackClick: () -> Unit = {},
