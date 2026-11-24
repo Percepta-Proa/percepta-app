@@ -1,6 +1,7 @@
 package com.example.front_proa_percepta.ui.screens.termo
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,7 +49,7 @@ fun TermoScreen(
 
 ) {
     var acceptedTerms by rememberSaveable {
-        mutableStateOf(false)
+        mutableStateOf(true)
     }
 
     var optionalData by rememberSaveable {
@@ -199,6 +200,9 @@ fun TermoScreen(
             }
 
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { acceptedTerms = !acceptedTerms },
                 verticalAlignment = Alignment.CenterVertically
             ){
                 Checkbox(

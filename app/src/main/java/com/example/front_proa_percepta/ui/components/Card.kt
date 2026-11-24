@@ -34,9 +34,9 @@ fun Card(
     Title: String,
     Message: String,
     modifier: Modifier = Modifier
-        .clip(RoundedCornerShape(8.dp))
+        .clip(RoundedCornerShape(16.dp))
         .background(color = CardWhite)
-        .border(1.dp, color = BordaPercepta, shape = RoundedCornerShape(8.dp))
+        .border(1.dp, color = BordaPercepta, shape = RoundedCornerShape(16.dp))
         .padding(16.dp)
 
 ){

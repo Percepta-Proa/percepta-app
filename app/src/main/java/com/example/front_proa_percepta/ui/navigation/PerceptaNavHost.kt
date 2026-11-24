@@ -1,5 +1,11 @@
 package com.example.front_proa_percepta.ui.navigation
 
+import android.util.Log
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -45,7 +51,15 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
             }
         }
     ) { innerPadding ->
-        NavHost(navController = navController, startDestination = Rotas.SPLASH, modifier = Modifier.padding(innerPadding)) {
+        NavHost(
+            navController = navController,
+            startDestination = Rotas.SPLASH,
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = { fadeIn(animationSpec = tween(250)) + slideInHorizontally(animationSpec = tween(250), initialOffsetX = { 250 }) },
+            exitTransition = { fadeOut(animationSpec = tween(200)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(250)) },
+            popExitTransition = { fadeOut(animationSpec = tween(200)) + slideOutHorizontally(animationSpec = tween(200), targetOffsetX = { 250 }) }
+        ) {
 
             composable(Rotas.SPLASH) {
                 SplashScreen(onLoading = {
@@ -74,8 +88,15 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 composable(Rotas.PREPARACAO_PASSO2) { entry ->
                     PreparacaoFotoScreen(
                         flow = fluxoDaAnalise(entry, navController),
-                        onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
+                        onEnviar = { navController.navigate(Rotas.CAMERA) },
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rotas.CAMERA) {
+                    com.exemplo.cameraxdemo.apresentacao.TelaCamera(
+                        onVoltar = { navController.popBackStack() },
+                        onAvancar = { navController.navigate(Rotas.PROCESSAMENTO) }
                     )
                 }
 
