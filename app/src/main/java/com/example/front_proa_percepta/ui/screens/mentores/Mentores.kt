@@ -324,7 +324,7 @@ fun MentoresScreen(
             MentorDetailBottomSheet(
                 mentor = mentor,
                 onDismiss = { selectedMentor = null },
-                onRequestFeedbackClick = {
+                onRequestFeedbackClick  = {
                     selectedMentor = null
                     onRequestFeedbackClick(it)
                 }
@@ -335,17 +335,17 @@ fun MentoresScreen(
 
 @Composable
 private fun MentoresTopBar(onBackClick: () -> Unit) {
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
                 .size(36.dp)
+                .align(Alignment.CenterStart)
                 .clip(CircleShape)
                 .clickable(onClick = onBackClick),
             shape = CircleShape,
@@ -365,32 +365,9 @@ private fun MentoresTopBar(onBackClick: () -> Unit) {
             text = "Mentores",
             fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
-            color = PerceptaDeepBlue
+            color = PerceptaDeepBlue,
+            modifier = Modifier.align(Alignment.Center)
         )
-
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = PerceptaLavender
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(
-                    imageVector = Lucide.Sparkles,
-                    contentDescription = null,
-                    tint = PerceptaPurple,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = "Nível 2 · 120 pts",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = PerceptaPurple
-                )
-            }
-        }
     }
 }
 
