@@ -1,5 +1,6 @@
 package com.example.front_proa_percepta.ui.navigation
 
+import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +31,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.front_proa_percepta.ui.components.NavBar
+import com.example.front_proa_percepta.ui.screens.PlanosScreen.PlanosScreen
 import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
@@ -46,6 +48,7 @@ import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoO
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
 import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
+import com.example.front_proa_percepta.ui.screens.termo.TermoScreen
 
 // Mapa do app: quem leva para quem. So mexa aqui para ligar uma tela nova.
 @Composable
@@ -78,14 +81,6 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     navController.navigate(Rotas.GRAFO_ANALISE)
                 })
             }
-
-//            composable(Rotas.TERMO) {
-//                TermoScreen(
-//                    onContinue = {
-//                        navController.navigate(Rotas.GRAFO_ANALISE)
-//                    }
-//                )
-//            }
 
             navigation(startDestination = Rotas.PREPARACAO_PASSO1, route = Rotas.GRAFO_ANALISE) {
 
@@ -164,7 +159,10 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
                         onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
                         onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
-                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ }
+                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ },
+                        onNavegarPlanos = {
+                            navController.navigate(Rotas.PLANOS)
+                        }
                     )
                 }
 
@@ -185,6 +183,17 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 composable(Rotas.EVOLUCAO) { entry ->
                     EvolucaoScreen(
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rotas.PLANOS) {
+                    PlanosScreen(
+                        onVoltar = {
+                            navController.popBackStack()
+                        },
+                        onAssinarPremium = {
+                            // Pagamento será implementado futuramente.
+                        }
                     )
                 }
 

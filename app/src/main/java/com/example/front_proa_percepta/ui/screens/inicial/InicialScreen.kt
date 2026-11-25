@@ -44,8 +44,9 @@ fun InicialScreen(
     onNavegarOfensiva: () -> Unit = {},
     onNavegarEvolucao: () -> Unit = {},
     onTrocarSituacao: () -> Unit = {},
-    onCapturarMomento: () -> Unit = {}
-) {
+    onCapturarMomento: () -> Unit = {},
+    onNavegarPlanos: () -> Unit = {}
+)  {
     val ofensivaState by ofensivaViewModel.uiState.collectAsState()
 
     InicialContent(
@@ -53,7 +54,8 @@ fun InicialScreen(
         onNavegarOfensiva = onNavegarOfensiva,
         onNavegarEvolucao = onNavegarEvolucao,
         onTrocarSituacao = onTrocarSituacao,
-        onCapturarMomento = onCapturarMomento
+        onCapturarMomento = onCapturarMomento,
+        onNavegarPlanos = onNavegarPlanos
     )
 }
 
@@ -63,7 +65,8 @@ fun InicialContent(
     onNavegarOfensiva: () -> Unit = {},
     onNavegarEvolucao: () -> Unit = {},
     onTrocarSituacao: () -> Unit = {},
-    onCapturarMomento: () -> Unit = {}
+    onCapturarMomento: () -> Unit = {},
+    onNavegarPlanos: () -> Unit = {}
 ) {
     Box(
         modifier = Modifier
@@ -159,6 +162,16 @@ fun InicialContent(
 
                 // Card de Evolução
                 CardEvolucaoAtalho(onClick = onNavegarEvolucao)
+
+                Button(
+                    onClick = onNavegarPlanos,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VerdePercepta
+                    )
+                ) {
+                    Text("Conhecer planos")
+                }
             }
 
             Column(
