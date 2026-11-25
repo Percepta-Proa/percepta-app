@@ -218,13 +218,13 @@ fun PreparacaoContextoObjetivoScreen(
                             Text(
                                 text = when (contextoState) {
                                     is ContextoUiState.Carregando -> "Carregando contextos..."
-                                    is ContextoUiState.Erro -> "Erro ao carregar (toque p/ tentar)"
+                                    is ContextoUiState.Erro -> "Não foi possível carregar os contextos"
                                     else -> estado.contextoSelecionado ?: "Selecione um contexto"
                                 },
                                 modifier = Modifier.weight(1f),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (contextoState is ContextoUiState.Erro) Color.Red else CorTitulo
+                                color = if (contextoState is ContextoUiState.Erro) CorSubTitulo else CorTitulo
                             )
 
                             if (contextoState is ContextoUiState.Carregando) {
@@ -243,8 +243,8 @@ fun PreparacaoContextoObjetivoScreen(
                         }
 
                         Text(
-                            text = when (val state = contextoState) {
-                                is ContextoUiState.Erro -> state.mensagem
+                            text = when (contextoState) {
+                                is ContextoUiState.Erro -> "Toque para tentar carregar novamente."
                                 else -> if (estado.contextoSelecionado == null) {
                                     "Escolha o momento em que você deseja transmitir essa imagem."
                                 } else {

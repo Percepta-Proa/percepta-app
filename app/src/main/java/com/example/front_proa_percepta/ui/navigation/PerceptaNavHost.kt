@@ -196,6 +196,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         }
                     )
                 }
+
                 composable(Rotas.MENTORES) {
                     MentoresScreen(
                         onBackClick = { navController.popBackStack() },
