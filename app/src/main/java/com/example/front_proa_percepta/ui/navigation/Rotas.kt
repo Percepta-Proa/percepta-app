@@ -20,6 +20,8 @@ object Rotas {
     const val GRAFO_PRINCIPAL = "principal"
     const val INICIAL = "inicial"
     const val EVOLUCAO = "evolucao"
+    const val MENTORES = "mentores"
+    const val MENTOR_CHAT = "mentor_chat"
 
     const val OFENSIVA = "ofensiva"
 

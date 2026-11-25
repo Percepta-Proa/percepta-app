@@ -7,13 +7,24 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -25,6 +36,9 @@ import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
+import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
+import com.example.front_proa_percepta.ui.screens.mentores.MentorChatScreen
+import com.example.front_proa_percepta.ui.screens.mentores.findMentorById
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
@@ -46,7 +60,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
     Scaffold(
         bottomBar = {
-            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO)) {
+            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
                 NavBar(navController = navController)
             }
         }
@@ -174,6 +188,43 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     EvolucaoScreen(
                         onVoltar = { navController.popBackStack() }
                     )
+                }
+
+                composable(Rotas.MENTORES) {
+                    MentoresScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onRequestFeedbackClick = { mentor ->
+                            navController.navigate("${Rotas.MENTOR_CHAT}/${mentor.id}")
+                        }
+                    )
+                }
+
+                composable(
+                    route = "${Rotas.MENTOR_CHAT}/{mentorId}",
+                    arguments = listOf(navArgument("mentorId") { type = NavType.StringType })
+                ) { entry ->
+                    val mentor = entry.arguments?.getString("mentorId")?.let(::findMentorById)
+                    if (mentor != null) {
+                        MentorChatScreen(
+                            mentor = mentor,
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text("Mentor não encontrado", color = Color(0xFF334155))
+                                Button(onClick = { navController.popBackStack() }) {
+                                    Text("Voltar")
+                                }
+                            }
+                        }
+                    }
                 }
 
             }
