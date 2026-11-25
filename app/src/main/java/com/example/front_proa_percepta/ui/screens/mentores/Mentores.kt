@@ -255,7 +255,8 @@ fun findMentorById(id: String): Mentor? =
 fun MentoresScreen(
     onBackClick: () -> Unit = {},
     onMentorClick: (Mentor) -> Unit = {},
-    onRequestFeedbackClick: (Mentor) -> Unit = {}
+    onRequestFeedbackClick: (Mentor) -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf(MentorCategory.TODOS) }
     var selectedMentor by remember { mutableStateOf<Mentor?>(null) }
@@ -267,9 +268,12 @@ fun MentoresScreen(
     }
 
     Scaffold(
-        containerColor = PerceptaBg,
+        containerColor = com.example.front_proa_percepta.ui.theme.CorFundo,
         topBar = {
-            MentoresTopBar(onBackClick = onBackClick)
+            MentoresTopBar(
+                onBackClick = onBackClick,
+                onToggleTheme = onToggleTheme
+            )
         }
     ) { innerPadding ->
         LazyColumn(
@@ -337,40 +341,50 @@ fun MentoresScreen(
 }
 
 @Composable
-private fun MentoresTopBar(onBackClick: () -> Unit) {
-    Box(
+private fun MentoresTopBar(
+    onBackClick: () -> Unit,
+    onToggleTheme: () -> Unit = {}
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Surface(
-            modifier = Modifier
-                .size(36.dp)
-                .align(Alignment.CenterStart)
-                .clip(CircleShape)
-                .clickable(onClick = onBackClick),
-            shape = CircleShape,
-            color = Color(0xFFEAECEF)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Lucide.ChevronLeft,
-                    contentDescription = "Voltar",
-                    tint = Color(0xFF1E293B),
-                    modifier = Modifier.size(18.dp)
-                )
+            Surface(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBackClick),
+                shape = CircleShape,
+                color = com.example.front_proa_percepta.ui.theme.FundoSelecao
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Lucide.ChevronLeft,
+                        contentDescription = "Voltar",
+                        tint = com.example.front_proa_percepta.ui.theme.CorTitulo,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
+            com.example.front_proa_percepta.ui.components.CamaleaoLogo(modifier = Modifier.size(26.dp))
+            Text(
+                text = "PERCEPTA",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                color = com.example.front_proa_percepta.ui.theme.CorTitulo
+            )
         }
 
-        Text(
-            text = "Mentores",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = PerceptaDeepBlue,
-            modifier = Modifier.align(Alignment.Center)
-        )
+        com.example.front_proa_percepta.ui.components.ThemeToggleButton(onToggleTheme = onToggleTheme)
     }
 }
 

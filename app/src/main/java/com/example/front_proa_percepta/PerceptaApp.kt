@@ -5,16 +5,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.example.front_proa_percepta.data.local.UserPreferences
 import com.example.front_proa_percepta.ui.navigation.PerceptaNavHost
 import com.example.front_proa_percepta.ui.theme.FrontProaPerceptaTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun PerceptaApp() {
-    FrontProaPerceptaTheme {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val isDarkTheme by UserPreferences.isTemaEscuro(context).collectAsState(initial = false)
+
+    val onToggleTheme: () -> Unit = {
+        coroutineScope.launch {
+            UserPreferences.setTemaEscuro(context, !isDarkTheme)
+        }
+    }
+
+    FrontProaPerceptaTheme(darkTheme = isDarkTheme) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                PerceptaNavHost()
+                PerceptaNavHost(onToggleTheme = onToggleTheme)
             }
         }
     }

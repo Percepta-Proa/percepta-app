@@ -30,23 +30,45 @@ private val Pessego = Color(0xFFFAA261)
 @Composable
 fun PlanosScreen(
     onVoltar: () -> Unit,
-    onAssinarPremium: () -> Unit
+    onAssinarPremium: () -> Unit,
+    onToggleTheme: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(CorFundo)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
+        // Cabeçalho com Voltar + Brand Logo + Theme Toggle
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextButton(onClick = onVoltar) {
+                    Text(
+                        text = "← Voltar",
+                        color = VerdePercepta,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                com.example.front_proa_percepta.ui.components.CamaleaoLogo(modifier = Modifier.size(26.dp))
+                Text(
+                    text = "PERCEPTA",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    color = CorTitulo
+                )
+            }
 
-        // Cabeçalho
-        TextButton(onClick = onVoltar) {
-            Text(
-                text = "← Voltar",
-                color = VerdePercepta,
-                fontWeight = FontWeight.SemiBold
-            )
+            com.example.front_proa_percepta.ui.components.ThemeToggleButton(onToggleTheme = onToggleTheme)
         }
 
         Spacer(modifier = Modifier.height(12.dp))

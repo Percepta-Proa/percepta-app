@@ -183,13 +183,13 @@ fun ResultadoFooter(
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = VerdePercepta,
-                contentColor = CorFundo
+                contentColor = com.example.front_proa_percepta.ui.theme.CardWhite
             ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
         ) {
-            Text("Ver meus ajustes", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Ver meus ajustes", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = com.example.front_proa_percepta.ui.theme.CardWhite)
         }
         Text(
             "Ver minhas missões",

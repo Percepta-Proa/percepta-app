@@ -1,4 +1,3 @@
-
 package com.example.front_proa_percepta.ui.screens.preparacao
 
 import android.annotation.SuppressLint
@@ -21,6 +20,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,15 +29,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.CardWhite
 import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
@@ -51,11 +53,14 @@ fun PreparacaoContextoObjetivoScreen(
     flow: AnaliseFlowViewModel,
     onNext: () -> Unit,
     onVoltar: () -> Unit,
+    onIrParaInicio: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
     val estado by preparacaoViewModel.uiState.collectAsState()
     val contextoState by preparacaoViewModel.contextoState.collectAsState()
 
+    // Exatamente 3 opções conforme o layout original
     val opcoesImagem = remember {
         listOf("Confiança", "Profissionalismo", "Criatividade")
     }
@@ -73,33 +78,38 @@ fun PreparacaoContextoObjetivoScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(CorFundo)
+            .statusBarsPadding()
     ) {
         // Cabeçalho
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Voltar",
-                tint = CorSubTitulo,
-                modifier = Modifier
-                    .size(22.dp)
-                    .clickable(onClick = onVoltar)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Voltar",
+                    tint = CorSubTitulo,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clickable(onClick = onVoltar)
+                )
+                CamaleaoLogo(modifier = Modifier.size(26.dp))
+                Text(
+                    text = "Sua intenção",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = CorTitulo
+                )
+            }
 
-            Text(
-                text = "Sua intenção",
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = CorTitulo
-            )
-
+            ThemeToggleButton(onToggleTheme = onToggleTheme)
         }
 
         // Conteúdo principal
@@ -108,7 +118,7 @@ fun PreparacaoContextoObjetivoScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 18.dp),
+                .padding(top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
@@ -149,28 +159,21 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            // Opções simétricas em duas colunas com animação de 150ms
+            // As 3 opções exibidas de forma clara
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                opcoesImagem.chunked(2).forEach { linha ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        linha.forEach { opcao ->
-                            val selecionada = opcao in estado.imagensSelecionadas
+                opcoesImagem.forEach { opcao ->
+                    val selecionada = opcao in estado.imagensSelecionadas
 
-                            ChipOpcao(
-                                opcao = opcao,
-                                selecionada = selecionada,
-                                onClick = { preparacaoViewModel.alternarImagem(opcao) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(44.dp)
-                            )
-                        }
-                    }
+                    ChipOpcao(
+                        opcao = opcao,
+                        selecionada = selecionada,
+                        onClick = { preparacaoViewModel.alternarImagem(opcao) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp)
+                    )
                 }
             }
 
@@ -183,7 +186,7 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorSubTitulo
             )
 
-            // Cartão de contexto modernizado
+            // Cartão de contexto
             Box {
                 Surface(
                     modifier = Modifier
@@ -196,7 +199,7 @@ fun PreparacaoContextoObjetivoScreen(
                             }
                         },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = CardWhite,
                     border = BorderStroke(1.dp, BordaPercepta)
                 ) {
                     Column(
@@ -261,7 +264,7 @@ fun PreparacaoContextoObjetivoScreen(
                 DropdownMenu(
                     expanded = menuContextoAberto,
                     onDismissRequest = { menuContextoAberto = false },
-                    modifier = Modifier.background(Color.White)
+                    modifier = Modifier.background(CardWhite)
                 ) {
                     contextos.forEach { contexto ->
                         DropdownMenuItem(
@@ -289,13 +292,12 @@ fun PreparacaoContextoObjetivoScreen(
             )
         }
 
-        // Rodapé modernizado
+        // Rodapé com o fluxo normal ("Continuar" leva para a foto/câmera) e opção de ir para o início
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(FundoRodape)
-                .padding(horizontal = 20.dp)
-                .padding(top = 12.dp, bottom = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
@@ -307,9 +309,9 @@ fun PreparacaoContextoObjetivoScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePercepta,
-                    contentColor = Color.White,
+                    contentColor = CardWhite,
                     disabledContainerColor = FundoDesabilitado,
-                    disabledContentColor = Color.White
+                    disabledContentColor = CardWhite
                 )
             ) {
                 Text(
@@ -319,13 +321,19 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = "Você pode mudar de ideia a qualquer momento.",
-                fontSize = 11.sp,
-                color = CorSubTitulo
-            )
+            TextButton(
+                onClick = onIrParaInicio
+            ) {
+                Text(
+                    text = "Ir para o início",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = CorSubTitulo,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -338,7 +346,7 @@ private fun ChipOpcao(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (selecionada) FundoSelecao else Color.White,
+        targetValue = if (selecionada) FundoSelecao else CardWhite,
         animationSpec = tween(durationMillis = 150),
         label = "chipBg"
     )
@@ -358,13 +366,13 @@ private fun ChipOpcao(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = opcao,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 color = if (selecionada) VerdePercepta else CorTitulo,
                 fontWeight = if (selecionada) FontWeight.Bold else FontWeight.Medium
             )
@@ -374,7 +382,7 @@ private fun ChipOpcao(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = "Selecionada",
                     tint = VerdePercepta,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

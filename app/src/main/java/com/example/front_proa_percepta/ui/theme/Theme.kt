@@ -1,58 +1,137 @@
 package com.example.front_proa_percepta.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+data class PerceptaColors(
+    val fundo: Color,
+    val cardFundo: Color,
+    val titulo: Color,
+    val subTitulo: Color,
+    val verdePercepta: Color,
+    val verdePerceptaSecundario: Color,
+    val borda: Color,
+    val fundoRodape: Color,
+    val fundoSelecao: Color,
+    val fundoDesabilitado: Color,
+    val azulProfundo: Color,
+    val azulPrincipal: Color,
+    val azulClaro: Color,
+    val verdeAgua: Color,
+    val verdePastel: Color,
+    val menta: Color,
+    val lilas: Color,
+    val roxoDeAcao: Color,
+    val lavanda: Color,
+    val pessego: Color,
+    val offWhite: Color,
+    val grafite: Color,
+    val isDark: Boolean
+)
+
+val PerceptaLightColors = PerceptaColors(
+    fundo = OffWhite,
+    cardFundo = Color.White,
+    titulo = Grafite,
+    subTitulo = Color(0xFF64748B),
+    verdePercepta = RoxoDeAcao,
+    verdePerceptaSecundario = VerdeAgua,
+    borda = Color(0xFFE2DCF6),
+    fundoRodape = Color(0xFFFAF9FC),
+    fundoSelecao = Lavanda,
+    fundoDesabilitado = Color(0xFFD8D1F5),
+    azulProfundo = AzulProfundo,
+    azulPrincipal = AzulPrincipal,
+    azulClaro = AzulClaro,
+    verdeAgua = VerdeAgua,
+    verdePastel = VerdePastel,
+    menta = Menta,
+    lilas = Lilas,
+    roxoDeAcao = RoxoDeAcao,
+    lavanda = Lavanda,
+    pessego = Pessego,
+    offWhite = OffWhite,
+    grafite = Grafite,
+    isDark = false
+)
+
+val PerceptaDarkColors = PerceptaColors(
+    fundo = AzulProfundo,
+    cardFundo = Color(0xFF13324E),
+    titulo = OffWhite,
+    subTitulo = AzulClaro,
+    verdePercepta = Lilas,
+    verdePerceptaSecundario = VerdePastel,
+    borda = Color(0xFF254B6E),
+    fundoRodape = Color(0xFF071E33),
+    fundoSelecao = Color(0xFF1D3E5E),
+    fundoDesabilitado = Color(0xFF284868),
+    azulProfundo = AzulProfundo,
+    azulPrincipal = AzulPrincipal,
+    azulClaro = AzulClaro,
+    verdeAgua = VerdeAgua,
+    verdePastel = VerdePastel,
+    menta = Menta,
+    lilas = Lilas,
+    roxoDeAcao = RoxoDeAcao,
+    lavanda = Lavanda,
+    pessego = Pessego,
+    offWhite = OffWhite,
+    grafite = Grafite,
+    isDark = true
+)
+
+val LocalPerceptaColors = staticCompositionLocalOf { PerceptaLightColors }
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Lilas,
+    secondary = VerdeAgua,
+    tertiary = Pessego,
+    background = AzulProfundo,
+    surface = Color(0xFF13324E),
+    onBackground = OffWhite,
+    onSurface = OffWhite,
+    onPrimary = Color.White,
+    surfaceVariant = Color(0xFF1A3F63),
+    onSurfaceVariant = AzulClaro,
+    outline = Color(0xFF254B6E)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = RoxoDeAcao,
+    secondary = VerdeAgua,
+    tertiary = Pessego,
+    background = OffWhite,
+    surface = Color.White,
+    onBackground = Grafite,
+    onSurface = Grafite,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    surfaceVariant = Lavanda,
+    onSurfaceVariant = Color(0xFF64748B),
+    outline = Color(0xFFE2DCF6)
 )
 
 @Composable
 fun FrontProaPerceptaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val perceptaColors = if (darkTheme) PerceptaDarkColors else PerceptaLightColors
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(
+        LocalPerceptaColors provides perceptaColors
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }

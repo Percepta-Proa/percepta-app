@@ -35,7 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-import com.example.front_proa_percepta.ui.theme.BordaFoto
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
@@ -97,11 +98,11 @@ fun PreparacaoFotoScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(CorFundo)
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Cabeçalho moderno
+            // Cabeçalho adaptado ao tema
             CabecalhoScan(onVoltar = onVoltar)
 
             // Câmera ao vivo com Guia de Silhueta Leve
@@ -137,7 +138,7 @@ fun PreparacaoFotoScreen(
                 }
             }
 
-            // Rodapé com botão principal fixo
+            // Rodapé com botão principal fixo adaptado ao tema
             RodapeScan(onEnviar = onEnviar)
         }
 
@@ -167,7 +168,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(CorFundo)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -175,7 +176,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(CorFundo)
                 .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
@@ -196,12 +197,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
             color = CorTitulo
         )
 
-        Text(
-            text = "",
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = CorSubTitulo
-        )
+        Spacer(modifier = Modifier.width(40.dp))
     }
 }
 
@@ -256,7 +252,7 @@ private fun RodapeScan(onEnviar: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(CorFundo)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -272,7 +268,7 @@ private fun RodapeScan(onEnviar: () -> Unit) {
                 text = "Analisar meu momento",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = CardWhite
             )
         }
 
