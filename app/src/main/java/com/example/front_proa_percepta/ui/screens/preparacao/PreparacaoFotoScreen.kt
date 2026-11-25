@@ -35,13 +35,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-import com.example.front_proa_percepta.ui.theme.BordaFoto
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
-import com.exemplo.cameraxdemo.apresentacao.CameraViewModel
-import com.exemplo.cameraxdemo.apresentacao.PermissaoDialog
-import com.exemplo.cameraxdemo.apresentacao.PreviewCamera
+import com.example.front_proa_percepta.ui.screens.camera.CameraViewModel
+import com.example.front_proa_percepta.ui.screens.camera.PermissaoDialog
+import com.example.front_proa_percepta.ui.screens.camera.PreviewCamera
 
 @Composable
 fun PreparacaoFotoScreen(

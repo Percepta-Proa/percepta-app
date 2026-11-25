@@ -1,10 +1,10 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.util.Log
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
-import com.exemplo.cameraxdemo.dominio.ProcessadorQuadro
-import com.exemplo.cameraxdemo.dominio.ResultadoQuadro
+import com.example.front_proa_percepta.domain.ProcessadorQuadro
+import com.example.front_proa_percepta.domain.ResultadoQuadro
 
 class AnalisadorQuadros(
     private val processadorQuadro: ProcessadorQuadro,

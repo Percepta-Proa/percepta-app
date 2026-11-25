@@ -1,6 +1,6 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.remote
 
-import com.exemplo.cameraxdemo.dominio.ResultadoAnalise
+import com.example.front_proa_percepta.domain.ResultadoAnalise
 import kotlinx.serialization.json.Json
 
 object ParserRespostaAnalise {

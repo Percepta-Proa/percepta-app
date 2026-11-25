@@ -1,13 +1,9 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
 import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,11 +15,13 @@ import androidx.compose.material.icons.filled.Cameraswitch
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardBackground
@@ -48,7 +47,7 @@ fun TelaCamera(
     val estadoCamera by viewModel.estadoCamera.collectAsState()
     val estadoAnalise by viewModel.estadoAnalise.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val contexto = androidx.compose.ui.platform.LocalContext.current
+    val contexto = LocalContext.current
 
     val lancadorPermissoes = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -57,9 +56,9 @@ fun TelaCamera(
         viewModel.atualizarPermissaoAudio(permissoes[Manifest.permission.RECORD_AUDIO] == true)
     }
 
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        val temCamera = androidx.core.content.ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val temAudio = androidx.core.content.ContextCompat.checkSelfPermission(contexto, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    LaunchedEffect(Unit) {
+        val temCamera = ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val temAudio = ContextCompat.checkSelfPermission(contexto, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         viewModel.atualizarPermissaoCamera(temCamera)
         viewModel.atualizarPermissaoAudio(temAudio)
         if (!temCamera || !temAudio) {

@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.content.Context
 import android.util.Log
@@ -8,7 +8,8 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
-import com.exemplo.cameraxdemo.dominio.ProcessadorQuadro
+import com.example.front_proa_percepta.domain.ProcessadorQuadro
+import com.example.front_proa_percepta.domain.ResultadoQuadro
 import java.util.concurrent.Executors
 
 class ControladorCamera(
@@ -31,7 +32,7 @@ class ControladorCamera(
         surfaceProvider: Preview.SurfaceProvider,
         processadorQuadro: ProcessadorQuadro,
         usarFrontal: Boolean = false,
-        aoAtualizarResultado: (com.exemplo.cameraxdemo.dominio.ResultadoQuadro) -> Unit,
+        aoAtualizarResultado: (ResultadoQuadro) -> Unit,
         aoFalhar: (Throwable) -> Unit
     ) {
         Log.d("CameraX", "Iniciando vincularCamera... Solicitando ProcessCameraProvider (usarFrontal=$usarFrontal)")
