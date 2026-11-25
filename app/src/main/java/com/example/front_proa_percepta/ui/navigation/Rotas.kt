@@ -17,6 +17,7 @@ object Rotas {
 
 
     // main
+    const val PLANOS = "planos"
     const val GRAFO_PRINCIPAL = "principal"
     const val INICIAL = "inicial"
     const val EVOLUCAO = "evolucao"

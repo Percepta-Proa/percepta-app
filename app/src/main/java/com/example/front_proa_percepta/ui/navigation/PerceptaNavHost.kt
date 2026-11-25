@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.front_proa_percepta.ui.components.NavBar
+import com.example.front_proa_percepta.ui.screens.PlanosScreen.PlanosScreen
 import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
@@ -152,7 +153,10 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
                         onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
                         onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
-                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ }
+                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ },
+                        onNavegarPlanos = {
+                            navController.navigate(Rotas.PLANOS)
+                        }
                     )
                 }
 
@@ -176,6 +180,16 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     )
                 }
 
+                composable(Rotas.PLANOS) {
+                    PlanosScreen(
+                        onVoltar = {
+                            navController.popBackStack()
+                        },
+                        onAssinarPremium = {
+                            // Pagamento será implementado futuramente.
+                        }
+                    )
+                }
             }
         }
     }
