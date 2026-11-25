@@ -18,6 +18,4 @@ interface PerceptaApi {
 
     @POST("usuarios")
     suspend fun criarUsuario(@Body corpo: CriarUsuarioRequest): ApiResponse<Usuario>
-
-
 }
