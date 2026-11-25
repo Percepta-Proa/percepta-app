@@ -197,7 +197,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
         )
 
         Text(
-            text = "2 de 4",
+            text = "",
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
             color = CorSubTitulo

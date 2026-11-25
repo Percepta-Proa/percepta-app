@@ -30,17 +30,18 @@ class ControladorCamera(
         lifecycleOwner: LifecycleOwner,
         surfaceProvider: Preview.SurfaceProvider,
         processadorQuadro: ProcessadorQuadro,
+        usarFrontal: Boolean = false,
         aoAtualizarResultado: (com.exemplo.cameraxdemo.dominio.ResultadoQuadro) -> Unit,
         aoFalhar: (Throwable) -> Unit
     ) {
-        Log.d("CameraX", "Iniciando vincularCamera... Solicitando ProcessCameraProvider")
+        Log.d("CameraX", "Iniciando vincularCamera... Solicitando ProcessCameraProvider (usarFrontal=$usarFrontal)")
         val provedorFuturo = ProcessCameraProvider.getInstance(contexto)
         provedorFuturo.addListener({
             try {
                 val provedorCamera = provedorFuturo.get()
                 Log.d("CameraX", "ProcessCameraProvider obtido com sucesso. Câmeras disponíveis: ${provedorCamera.availableCameraInfos.size}")
 
-                val seletorCamera = selecionarCameraRobustamente(provedorCamera)
+                val seletorCamera = selecionarCameraRobustamente(provedorCamera, usarFrontal)
                 Log.d("CameraX", "Câmera selecionada para bind: $seletorCamera")
 
                 val preview = Preview.Builder().build().also {
@@ -78,15 +79,21 @@ class ControladorCamera(
         }, ContextCompat.getMainExecutor(contexto))
     }
 
-    private fun selecionarCameraRobustamente(provedorCamera: ProcessCameraProvider): CameraSelector {
+    private fun selecionarCameraRobustamente(
+        provedorCamera: ProcessCameraProvider,
+        preferirFrontal: Boolean
+    ): CameraSelector {
+        val primeiraOpcao = if (preferirFrontal) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+        val segundaOpcao = if (preferirFrontal) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
+
         return when {
-            provedorCamera.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) -> {
-                Log.d("CameraX", "Câmera traseira (DEFAULT_BACK_CAMERA) disponível e selecionada.")
-                CameraSelector.DEFAULT_BACK_CAMERA
+            provedorCamera.hasCamera(primeiraOpcao) -> {
+                Log.d("CameraX", "Câmera solicitada (${if (preferirFrontal) "FRONT" else "BACK"}) disponível e selecionada.")
+                primeiraOpcao
             }
-            provedorCamera.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> {
-                Log.d("CameraX", "Câmera frontal (DEFAULT_FRONT_CAMERA) disponível e selecionada.")
-                CameraSelector.DEFAULT_FRONT_CAMERA
+            provedorCamera.hasCamera(segundaOpcao) -> {
+                Log.d("CameraX", "Câmera alternativa (${if (preferirFrontal) "BACK" else "FRONT"}) selecionada.")
+                segundaOpcao
             }
             else -> {
                 val infos = provedorCamera.availableCameraInfos
@@ -94,8 +101,8 @@ class ControladorCamera(
                     Log.d("CameraX", "Usando a primeira câmera disponível da lista.")
                     infos.first().cameraSelector
                 } else {
-                    Log.w("CameraX", "Nenhuma câmera detectada pelo provedor! Tentando DEFAULT_BACK_CAMERA.")
-                    CameraSelector.DEFAULT_BACK_CAMERA
+                    Log.w("CameraX", "Nenhuma câmera detectada pelo provedor!")
+                    primeiraOpcao
                 }
             }
         }

@@ -235,7 +235,7 @@ private fun TopBar(onVoltar: () -> Unit) {
         )
 
         Text(
-            text = "4 de 4",
+            text = "",
             modifier = Modifier.align(Alignment.CenterEnd),
             fontSize = 14.sp,
             color = TextoAjusteSecundario

@@ -100,12 +100,6 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorTitulo
             )
 
-            Text(
-                text = "1 de 4",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = CorSubTitulo
-            )
         }
 
         // Conteúdo principal

@@ -82,7 +82,7 @@ fun SplashScreen(
                     .scale(escalaAnim.value)
                     .rotate(rotacaoAnim.value),
                 eyeScaleY = olhoEscalaYAnim.value,
-                corVerde = com.example.front_proa_percepta.ui.components.VerdeVibrantePrimario
+                corVerde = com.example.front_proa_percepta.ui.components.RoxoVibrantePrimario
             )
             Spacer(modifier = Modifier.height(20.dp))
             Text(
