@@ -3,16 +3,21 @@ package com.example.front_proa_percepta.data.remote
 import android.util.Log
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
 
 private val gson = Gson()
 
-private class RespostaVaziaException : RuntimeException("A resposta não trouxe dados")
+private class RespostaVaziaException(mensagem: String? = null) : RuntimeException(mensagem ?: "A resposta não trouxe dados")
 
 suspend fun <T : Any> chamarApi(bloco: suspend () -> ApiResponse<T>): ResultadoRede<T> =
-    executar { bloco().data ?: throw RespostaVaziaException() }
+    executar {
+        val resposta = bloco()
+        resposta.data ?: throw RespostaVaziaException(resposta.message)
+    }
 
 suspend fun chamarApiSemDado(bloco: suspend () -> ApiResponse<Unit>): ResultadoRede<Unit> =
     executar {
@@ -21,16 +26,19 @@ suspend fun chamarApiSemDado(bloco: suspend () -> ApiResponse<Unit>): ResultadoR
     }
 
 private suspend fun <R> executar(bloco: suspend () -> R): ResultadoRede<R> =
-    try {
-        ResultadoRede.Sucesso(bloco())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Throwable) {
-        Log.e("PerceptaApi", "Falha na chamada", e)
-        ResultadoRede.Falha(traduzir(e))
+    withContext(Dispatchers.IO) {
+        try {
+            ResultadoRede.Sucesso(bloco())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e("PerceptaApi", "Falha na chamada", e)
+            ResultadoRede.Falha(traduzir(e))
+        }
     }
 
 private fun traduzir(erro: Throwable): ErroApi = when (erro) {
+    is RespostaVaziaException -> ErroApi(TipoErro.DESCONHECIDO, erro.message ?: "A resposta não trouxe dados.")
     is HttpException -> traduzirHttp(erro)
     is SocketTimeoutException -> ErroApi(
         TipoErro.TEMPO_ESGOTADO,

@@ -38,7 +38,6 @@ class PreparacaoViewModel(
     fun carregarContextos(){
         _contextoState.value = ContextoUiState.Carregando
 
-
         viewModelScope.launch {
             _contextoState.value = when (val r = repository.listar_contexto()) {
                is ResultadoRede.Falha -> ContextoUiState.Erro(r.erro.mensagem)

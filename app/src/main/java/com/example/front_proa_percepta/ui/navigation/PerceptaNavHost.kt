@@ -1,6 +1,5 @@
 package com.example.front_proa_percepta.ui.navigation
 
-import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,7 +46,6 @@ import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoO
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
 import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
-import com.example.front_proa_percepta.ui.screens.termo.TermoScreen
 
 // Mapa do app: quem leva para quem. So mexa aqui para ligar uma tela nova.
 @Composable
