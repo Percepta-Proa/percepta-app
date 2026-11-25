@@ -70,7 +70,7 @@ fun EvolucaoScreen(
                     Text(
                         text = "‹",
                         fontSize = 30.sp,
-                        color = Color(0xFF173D32),
+                        color = Color(0xFF9C27B0),
                         modifier = Modifier.clickable { onVoltar() }
                     )
 
@@ -131,7 +131,7 @@ fun EvolucaoScreen(
                                     vertical = 10.dp
                                 ),
                                 fontSize = 13.sp,
-                                color = Color(0xFF245C48)
+                                color = Color(0xFF673AB7)
                             )
                         }
                     }
@@ -166,7 +166,7 @@ fun EvolucaoScreen(
                             text = "68%",
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF173D32)
+                            color = Color(0xFF000000)
                         )
 
                         Text(
@@ -182,7 +182,7 @@ fun EvolucaoScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp),
-                            color = Color(0xFF4F9477),
+                            color = Color(0xFF6D4FD8),
                             trackColor = Color(0xFFE4EAE6)
                         )
                     }
@@ -250,7 +250,7 @@ fun EvolucaoScreen(
                     text = "Registros recentes",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF173D32)
+                    color = Color(0xFF673AB7)
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -317,7 +317,7 @@ fun EvolucaoScreen(
                         text = titulo,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF173D32)
+                        color = Color(0xFF000000)
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -333,7 +333,7 @@ fun EvolucaoScreen(
                     text = pontos,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF36795C)
+                    color = Color(0xFF6D4FD8)
                 )
             }
         }

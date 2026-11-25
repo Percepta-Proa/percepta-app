@@ -34,17 +34,17 @@ object ChameleonVectorData {
     val pathBelly: Path by lazy { PathParser().parsePathString(PATH_BELLY).toPath() }
 }
 
-val VerdeVibrantePrimario = Color(0xFF00E676)
-val VerdeVibranteSecundario = Color(0xFF00C853)
-val VerdeIris = Color(0xFF69F0AE)
-val VerdePupila = Color(0xFF004D20)
-val VerdeTurret = Color(0xFF009638)
+val RoxoVibrantePrimario = Color(0xFF6D4FD8)
+val RoxoVibranteSecundario = Color(0xFF5338B8)
+val RoxoIris = Color(0xFFBCA9FF)
+val RoxoPupila = Color(0xFF352086)
+val RoxoTurret = Color(0xFF5338B8)
 
 @Composable
 fun CamaleaoLogo(
     modifier: Modifier = Modifier,
     eyeScaleY: Float = 1f,
-    corVerde: Color = VerdeVibrantePrimario
+    corVerde: Color = RoxoVibrantePrimario
 ) {
     val pHead = ChameleonVectorData.pathHead
     val pBodyOuter = ChameleonVectorData.pathBodyOuter
@@ -71,8 +71,8 @@ fun CamaleaoLogo(
             translate(left = offsetX, top = offsetY)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
         }) {
-            val corSecundaria = if (corVerde == VerdeVibrantePrimario) VerdeVibranteSecundario else corVerde
-            val corTurret = if (corVerde == VerdeVibrantePrimario) VerdeTurret else corVerde
+            val corSecundaria = if (corVerde == RoxoVibrantePrimario) RoxoVibranteSecundario else corVerde
+            val corTurret = if (corVerde == RoxoVibrantePrimario) RoxoTurret else corVerde
 
             drawPath(path = pBodyOuter, color = corSecundaria)
             drawPath(path = pSpine, color = corVerde)
@@ -85,8 +85,8 @@ fun CamaleaoLogo(
             withTransform({
                 scale(scaleX = 1f, scaleY = eyeScaleY, pivot = Offset(618.0f, 301.1f))
             }) {
-                drawPath(path = pEyeIris, color = VerdeIris)
-                drawPath(path = pEyePupil, color = VerdePupila)
+                drawPath(path = pEyeIris, color = RoxoIris)
+                drawPath(path = pEyePupil, color = RoxoPupila)
             }
         }
     }
