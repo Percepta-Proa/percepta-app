@@ -1,11 +1,11 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import com.exemplo.cameraxdemo.dominio.CalculadoraVoz
-import com.exemplo.cameraxdemo.dominio.MetricasVoz
+import com.example.front_proa_percepta.domain.CalculadoraVoz
+import com.example.front_proa_percepta.domain.MetricasVoz
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

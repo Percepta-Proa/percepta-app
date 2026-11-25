@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
-import com.exemplo.cameraxdemo.dominio.ModoAnalise
+import com.example.front_proa_percepta.domain.ModoAnalise
 
 @Composable
 fun PainelAcoes(

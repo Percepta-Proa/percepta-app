@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

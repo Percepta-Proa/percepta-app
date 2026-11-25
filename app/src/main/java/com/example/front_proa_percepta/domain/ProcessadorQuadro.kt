@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dominio
+package com.example.front_proa_percepta.domain
 
 import androidx.camera.core.ImageProxy
 

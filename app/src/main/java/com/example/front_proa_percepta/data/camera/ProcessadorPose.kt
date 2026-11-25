@@ -1,11 +1,11 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
-import com.exemplo.cameraxdemo.dominio.CalculadoraPose
-import com.exemplo.cameraxdemo.dominio.MetricasPose
+import com.example.front_proa_percepta.domain.CalculadoraPose
+import com.example.front_proa_percepta.domain.MetricasPose
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions

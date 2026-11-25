@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
