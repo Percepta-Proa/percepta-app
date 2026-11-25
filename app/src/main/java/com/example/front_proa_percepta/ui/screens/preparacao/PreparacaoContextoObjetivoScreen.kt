@@ -54,24 +54,15 @@ fun PreparacaoContextoObjetivoScreen(
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
     val estado by preparacaoViewModel.uiState.collectAsState()
+    val contextoSate by preparacaoViewModel.contextoState.collectAsState()
 
     val opcoesImagem = remember {
-        listOf(
-            "Confiante",
-            "Acessível",
-            "Criativa",
-            "Autêntica",
-            "Elegante",
-            "Descontraída"
-        )
+        listOf("Confiança", "Profissionalismo", "Criatividade")
     }
 
-    val contextos = remember {
-        listOf(
-            "Apresentação no trabalho",
-            "Entrevista de emprego",
-            "Encontro social"
-        )
+    val contextos = when (val c = contextoSate) {
+        is ContextoUiState.Sucesso -> c.contextos.map { it.nome }
+        else -> emptyList()
     }
 
     var menuContextoAberto by remember {

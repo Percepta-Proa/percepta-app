@@ -63,17 +63,17 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
 
             composable(Rotas.SPLASH) {
                 SplashScreen(onLoading = {
-                    navController.navigate(Rotas.TERMO)
+                    navController.navigate(Rotas.GRAFO_ANALISE)
                 })
             }
 
-            composable(Rotas.TERMO) {
-                TermoScreen(
-                    onContinue = {
-                        navController.navigate(Rotas.GRAFO_ANALISE)
-                    }
-                )
-            }
+//            composable(Rotas.TERMO) {
+//                TermoScreen(
+//                    onContinue = {
+//                        navController.navigate(Rotas.GRAFO_ANALISE)
+//                    }
+//                )
+//            }
 
             navigation(startDestination = Rotas.PREPARACAO_PASSO1, route = Rotas.GRAFO_ANALISE) {
 
