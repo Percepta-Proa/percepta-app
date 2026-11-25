@@ -36,6 +36,9 @@ class CameraViewModel(
     private val _estadoAnalise = MutableStateFlow<EstadoAnalise>(EstadoAnalise.Ocioso)
     val estadoAnalise: StateFlow<EstadoAnalise> = _estadoAnalise.asStateFlow()
 
+    private var ultimoLifecycleOwner: LifecycleOwner? = null
+    private var ultimoSurfaceProvider: Preview.SurfaceProvider? = null
+
     fun atualizarPermissaoCamera(concedida: Boolean) {
         _estadoCamera.update { it.copy(temPermissaoCamera = concedida) }
     }
@@ -45,10 +48,14 @@ class CameraViewModel(
     }
 
     fun inicializarCamera(lifecycleOwner: LifecycleOwner, surfaceProvider: Preview.SurfaceProvider) {
+        ultimoLifecycleOwner = lifecycleOwner
+        ultimoSurfaceProvider = surfaceProvider
+
         controladorCamera.vincularCamera(
             lifecycleOwner = lifecycleOwner,
             surfaceProvider = surfaceProvider,
             processadorQuadro = processadorQuadro,
+            usarFrontal = _estadoCamera.value.usandoCameraFrontal,
             aoAtualizarResultado = { resultadoQuadro ->
                 _estadoCamera.update {
                     it.copy(
@@ -63,6 +70,17 @@ class CameraViewModel(
                 }
             }
         )
+    }
+
+    fun alternarCamera() {
+        val novaFrontal = !_estadoCamera.value.usandoCameraFrontal
+        _estadoCamera.update { it.copy(usandoCameraFrontal = novaFrontal) }
+
+        val owner = ultimoLifecycleOwner
+        val surface = ultimoSurfaceProvider
+        if (owner != null && surface != null) {
+            inicializarCamera(owner, surface)
+        }
     }
 
     fun capturarAudioEVoz(duracaoMs: Long = 3000L, aoConcluir: ((MetricasVoz) -> Unit)? = null) {

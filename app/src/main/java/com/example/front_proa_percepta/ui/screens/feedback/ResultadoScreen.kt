@@ -160,12 +160,6 @@ fun ResultadoNav(
             modifier = Modifier.align(Alignment.Center)
         )
 
-        Text(
-            "3 de 4",
-            fontSize = 12.sp,
-            color = CorSubTitulo,
-            modifier = Modifier.align(Alignment.CenterEnd)
-        )
     }
 }
 

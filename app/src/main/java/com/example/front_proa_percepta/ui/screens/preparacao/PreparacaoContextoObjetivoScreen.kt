@@ -54,24 +54,15 @@ fun PreparacaoContextoObjetivoScreen(
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
     val estado by preparacaoViewModel.uiState.collectAsState()
+    val contextoState by preparacaoViewModel.contextoState.collectAsState()
 
     val opcoesImagem = remember {
-        listOf(
-            "Confiante",
-            "Acessível",
-            "Criativa",
-            "Autêntica",
-            "Elegante",
-            "Descontraída"
-        )
+        listOf("Confiança", "Profissionalismo", "Criatividade")
     }
 
-    val contextos = remember {
-        listOf(
-            "Apresentação no trabalho",
-            "Entrevista de emprego",
-            "Encontro social"
-        )
+    val contextos = when (val c = contextoState) {
+        is ContextoUiState.Sucesso -> c.contextos.map { it.nome }
+        else -> emptyList()
     }
 
     var menuContextoAberto by remember {
@@ -109,12 +100,6 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorTitulo
             )
 
-            Text(
-                text = "1 de 4",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = CorSubTitulo
-            )
         }
 
         // Conteúdo principal
@@ -203,7 +188,13 @@ fun PreparacaoContextoObjetivoScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { menuContextoAberto = true },
+                        .clickable {
+                            if (contextoState is ContextoUiState.Erro) {
+                                preparacaoViewModel.carregarContextos()
+                            } else if (contextoState is ContextoUiState.Sucesso) {
+                                menuContextoAberto = true
+                            }
+                        },
                     shape = RoundedCornerShape(18.dp),
                     color = Color.White,
                     border = BorderStroke(1.dp, BordaPercepta)
@@ -225,25 +216,40 @@ fun PreparacaoContextoObjetivoScreen(
                             Spacer(modifier = Modifier.width(10.dp))
 
                             Text(
-                                text = estado.contextoSelecionado ?: "Selecione um contexto",
+                                text = when (contextoState) {
+                                    is ContextoUiState.Carregando -> "Carregando contextos..."
+                                    is ContextoUiState.Erro -> "Erro ao carregar (toque p/ tentar)"
+                                    else -> estado.contextoSelecionado ?: "Selecione um contexto"
+                                },
                                 modifier = Modifier.weight(1f),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = CorTitulo
+                                color = if (contextoState is ContextoUiState.Erro) Color.Red else CorTitulo
                             )
 
-                            Icon(
-                                imageVector = Icons.Default.ExpandMore,
-                                contentDescription = "Escolher contexto",
-                                tint = CorSubTitulo
-                            )
+                            if (contextoState is ContextoUiState.Carregando) {
+                                androidx.compose.material3.CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = VerdePercepta
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.ExpandMore,
+                                    contentDescription = "Escolher contexto",
+                                    tint = CorSubTitulo
+                                )
+                            }
                         }
 
                         Text(
-                            text = if (estado.contextoSelecionado == null) {
-                                "Escolha o momento em que você deseja transmitir essa imagem."
-                            } else {
-                                "Contexto escolhido para orientar sua análise."
+                            text = when (val state = contextoState) {
+                                is ContextoUiState.Erro -> state.mensagem
+                                else -> if (estado.contextoSelecionado == null) {
+                                    "Escolha o momento em que você deseja transmitir essa imagem."
+                                } else {
+                                    "Contexto escolhido para orientar sua análise."
+                                }
                             },
                             fontSize = 12.sp,
                             lineHeight = 16.sp,

@@ -10,5 +10,6 @@ data class EstadoCamera(
     val metricasPoseAtuais: MetricasPose? = null,
     val metricasVozAtuais: MetricasVoz? = null,
     val gravandoAudio: Boolean = false,
+    val usandoCameraFrontal: Boolean = false,
     val mensagemErro: String? = null
 )
