@@ -68,16 +68,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-
-private val ChatBg = Color(0xFFF4F5FA)
-private val DeepNavy = Color(0xFF0B2D4A)
-private val SlateDark = Color(0xFF1E293B)
-private val SlateBody = Color(0xFF334155)
-private val SlateMuted = Color(0xFF64748B)
-private val ActionPurple = Color(0xFF6D4FD8)
-private val SoftLavender = Color(0xFFEFE9FF)
-private val SoftMint = Color(0xFFB5E8D8)
-private val AccentTeal = Color(0xFF2CA58D)
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
+import com.example.front_proa_percepta.ui.theme.VerdePerceptaSecundario
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
 
 sealed interface ChatTimelineItem {
     val id: String
@@ -167,7 +165,7 @@ fun MentorChatScreen(
     }
 
     Scaffold(
-        containerColor = ChatBg,
+        containerColor = CorFundo,
         topBar = { MentorChatTopBar(mentor = mentor, onBackClick = onBackClick) },
         bottomBar = {
             ChatMessageInputBar(
@@ -213,7 +211,7 @@ private fun MentorChatTopBar(mentor: Mentor, onBackClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ChatBg)
+            .background(CorFundo)
             .statusBarsPadding()
     ) {
         Row(
@@ -229,13 +227,13 @@ private fun MentorChatTopBar(mentor: Mentor, onBackClick: () -> Unit) {
                     .clip(CircleShape)
                     .clickable(onClick = onBackClick),
                 shape = CircleShape,
-                color = Color(0xFFEAECEF)
+                color = FundoSelecao
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Voltar",
-                        tint = SlateDark,
+                        tint = CorTitulo,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -256,13 +254,13 @@ private fun MentorChatTopBar(mentor: Mentor, onBackClick: () -> Unit) {
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(SoftLavender),
+                            .background(FundoSelecao),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Person,
                             contentDescription = mentor.name,
-                            tint = ActionPurple,
+                            tint = VerdePercepta,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -273,10 +271,10 @@ private fun MentorChatTopBar(mentor: Mentor, onBackClick: () -> Unit) {
                         .size(13.dp)
                         .align(Alignment.BottomEnd)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        .background(CardWhite)
                         .padding(1.5.dp)
                         .clip(CircleShape)
-                        .background(AccentTeal)
+                        .background(VerdePerceptaSecundario)
                 )
             }
 
@@ -285,18 +283,18 @@ private fun MentorChatTopBar(mentor: Mentor, onBackClick: () -> Unit) {
                     text = mentor.name,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = DeepNavy
+                    color = CorTitulo
                 )
                 Text(
                     text = mentor.roleDetail.substringBefore(" ·"),
                     fontSize = 12.5.sp,
-                    color = SlateBody
+                    color = CorSubTitulo
                 )
             }
         }
 
         HorizontalDivider(
-            color = Color(0xFFE2E8F0),
+            color = BordaPercepta,
             thickness = 0.8.dp
         )
     }
@@ -308,8 +306,8 @@ private fun SentContextCard(summary: ChatContextSummary) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        color = CardWhite,
+        border = BorderStroke(1.dp, BordaPercepta),
         shadowElevation = 1.dp
     ) {
         Column(
@@ -331,13 +329,13 @@ private fun SentContextCard(summary: ChatContextSummary) {
                         modifier = Modifier
                             .size(32.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(SoftLavender),
+                            .background(FundoSelecao),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Assignment,
                             contentDescription = null,
-                            tint = ActionPurple,
+                            tint = VerdePercepta,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -346,11 +344,11 @@ private fun SentContextCard(summary: ChatContextSummary) {
                         text = "Contexto enviado",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = DeepNavy
+                        color = CorTitulo
                     )
                 }
 
-                Surface(shape = CircleShape, color = SoftMint) {
+                Surface(shape = CircleShape, color = VerdePerceptaSecundario) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -359,20 +357,20 @@ private fun SentContextCard(summary: ChatContextSummary) {
                         Icon(
                             imageVector = Icons.Rounded.Videocam,
                             contentDescription = null,
-                            tint = DeepNavy,
+                            tint = CorTitulo,
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
                             text = summary.modalityLabel,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = DeepNavy
+                            color = CorTitulo
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+            HorizontalDivider(color = BordaPercepta, thickness = 1.dp)
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -388,12 +386,12 @@ private fun SentContextCard(summary: ChatContextSummary) {
 
 @Composable
 private fun ContextTagPill(text: String) {
-    Surface(shape = RoundedCornerShape(10.dp), color = SoftLavender) {
+    Surface(shape = RoundedCornerShape(10.dp), color = FundoSelecao) {
         Text(
             text = text,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = DeepNavy,
+            color = CorTitulo,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
@@ -408,12 +406,12 @@ private fun ChatBubbleItem(message: ChatTimelineItem.TextMessage) {
         Surface(
             modifier = Modifier.widthIn(max = 330.dp),
             shape = RoundedCornerShape(22.dp),
-            color = if (message.isFromUser) ActionPurple else Color.White,
+            color = if (message.isFromUser) VerdePercepta else CardWhite,
             shadowElevation = if (message.isFromUser) 0.dp else 2.dp
         ) {
             Text(
                 text = message.text,
-                color = if (message.isFromUser) Color.White else Color(0xFF101820),
+                color = if (message.isFromUser) Color.White else CorTitulo,
                 fontSize = 16.sp,
                 lineHeight = 21.sp,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp)
@@ -427,20 +425,20 @@ private fun CompletedCallItem(item: ChatTimelineItem.CompletedCallCard) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFD8D3E7)),
+        color = CardWhite,
+        border = BorderStroke(1.dp, BordaPercepta),
         shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = CircleShape, color = SoftLavender, modifier = Modifier.size(52.dp)) {
+            Surface(shape = CircleShape, color = FundoSelecao, modifier = Modifier.size(52.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Rounded.VideoCall,
                         contentDescription = null,
-                        tint = ActionPurple,
+                        tint = VerdePercepta,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -451,9 +449,9 @@ private fun CompletedCallItem(item: ChatTimelineItem.CompletedCallCard) {
                     text = item.title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = SlateDark
+                    color = CorTitulo
                 )
-                Text(text = item.subtitle, fontSize = 13.sp, color = SlateBody)
+                Text(text = item.subtitle, fontSize = 13.sp, color = CorSubTitulo)
             }
         }
     }
@@ -469,7 +467,7 @@ private fun ProposedMissionsItem(
     Surface(
         modifier = Modifier.fillMaxWidth(0.94f),
         shape = RoundedCornerShape(22.dp),
-        color = SoftMint,
+        color = VerdePerceptaSecundario,
         shadowElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -477,7 +475,7 @@ private fun ProposedMissionsItem(
                 Icon(
                     imageVector = Icons.Rounded.TrackChanges,
                     contentDescription = null,
-                    tint = AccentTeal,
+                    tint = VerdePercepta,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -485,7 +483,7 @@ private fun ProposedMissionsItem(
                     text = item.title,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = DeepNavy
+                    color = CorTitulo
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -513,7 +511,7 @@ private fun ProposedMissionsItem(
                         text = "${index + 1}. $mission",
                         fontSize = 14.sp,
                         lineHeight = 19.sp,
-                        color = SlateDark
+                        color = CorTitulo
                     )
                 }
             }
@@ -523,9 +521,9 @@ private fun ProposedMissionsItem(
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ActionPurple,
+                    containerColor = VerdePercepta,
                     contentColor = Color.White,
-                    disabledContainerColor = ActionPurple.copy(alpha = 0.75f),
+                    disabledContainerColor = VerdePercepta.copy(alpha = 0.75f),
                     disabledContentColor = Color.White
                 )
             ) {
@@ -552,7 +550,7 @@ private fun ChatMessageInputBar(
     onValueChange: (String) -> Unit,
     onSendClick: () -> Unit
 ) {
-    Surface(color = Color.White, shadowElevation = 6.dp) {
+    Surface(color = CardWhite, shadowElevation = 6.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -565,14 +563,14 @@ private fun ChatMessageInputBar(
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = CircleShape,
-                color = Color(0xFFE8EBEF)
+                color = FundoSelecao
             ) {
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = SlateDark),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = CorTitulo),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { onSendClick() }),
                     decorationBox = { innerTextField ->
@@ -580,7 +578,7 @@ private fun ChatMessageInputBar(
                             if (value.isEmpty()) {
                                 Text(
                                     text = "Escreva uma mensagem...",
-                                    color = SlateMuted,
+                                    color = CorSubTitulo,
                                     fontSize = 15.sp
                                 )
                             }
@@ -594,7 +592,7 @@ private fun ChatMessageInputBar(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(ActionPurple)
+                    .background(VerdePercepta)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.Send,
