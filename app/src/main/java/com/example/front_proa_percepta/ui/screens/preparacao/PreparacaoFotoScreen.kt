@@ -80,6 +80,7 @@ fun PreparacaoFotoScreen(
         }
     }
 
+
     LaunchedEffect(temPermissoes) {
         if (temPermissoes) {
             cameraViewModel.atualizarPermissaoCamera(true)

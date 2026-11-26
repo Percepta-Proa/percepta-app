@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,8 +52,19 @@ fun PreparacaoContextoObjetivoScreen(
     flow: AnaliseFlowViewModel,
     onNext: () -> Unit,
     onVoltar: () -> Unit,
+    onErroInesperado: () -> Unit,
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
+    LaunchedEffect(Unit) {
+        preparacaoViewModel.erroInesperado.collect { onErroInesperado() }
+    }
+
+    LaunchedEffect(Unit) {
+        if (preparacaoViewModel.contextoState.value is ContextoUiState.Erro) {
+            preparacaoViewModel.carregarContextos()
+        }
+    }
+
     val estado by preparacaoViewModel.uiState.collectAsState()
     val contextoSate by preparacaoViewModel.contextoState.collectAsState()
 
@@ -68,6 +80,7 @@ fun PreparacaoContextoObjetivoScreen(
     var menuContextoAberto by remember {
         mutableStateOf(false)
     }
+
 
     Column(
         modifier = Modifier
@@ -367,6 +380,8 @@ fun PreparacaoContextoObjetivoScreenPreview() {
     PreparacaoContextoObjetivoScreen(
         flow = AnaliseFlowViewModel(),
         onNext = {},
-        onVoltar = {}
+        onVoltar = {},
+        onErroInesperado = {}
     )
 }
+

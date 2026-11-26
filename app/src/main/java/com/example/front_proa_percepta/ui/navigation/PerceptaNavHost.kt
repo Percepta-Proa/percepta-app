@@ -31,6 +31,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.front_proa_percepta.ui.components.NavBar
+import com.example.front_proa_percepta.ui.screens.erroGenerico.ErroGenerico
 import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
@@ -80,7 +81,16 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     navController.navigate(Rotas.GRAFO_ANALISE)
                 })
             }
-
+            composable(Rotas.ERRO) {
+                ErroGenerico(
+                    onTentarNovamente = { navController.popBackStack() },
+                    onVoltarInicio = {
+                        navController.navigate(Rotas.INICIAL) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                )
+            }
 //            composable(Rotas.TERMO) {
 //                TermoScreen(
 //                    onContinue = {
@@ -95,10 +105,11 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                     PreparacaoContextoObjetivoScreen(
                         flow = fluxoDaAnalise(entry, navController),
                         onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) },
-                        onVoltar = { navController.popBackStack() }
+                        onVoltar = { navController.popBackStack() },
+                        onErroInesperado = { navController.navigate(Rotas.ERRO) }
                     )
                 }
-
+//
                 composable(Rotas.PREPARACAO_PASSO2) { entry ->
                     PreparacaoFotoScreen(
                         flow = fluxoDaAnalise(entry, navController),
