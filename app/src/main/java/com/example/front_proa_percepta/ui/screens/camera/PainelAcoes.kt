@@ -23,7 +23,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
 import com.example.front_proa_percepta.domain.ModoAnalise
 
@@ -42,7 +46,7 @@ fun PainelAcoes(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(CorFundo)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -152,8 +156,8 @@ private fun BotaoModoSimetrico(
     val corFundo by animateColorAsState(
         targetValue = when {
             selecionado -> VerdePercepta
-            desabilitado -> Color(0xFFF2F4F3)
-            else -> Color.White
+            desabilitado -> FundoSelecao
+            else -> CardWhite
         },
         animationSpec = tween(durationMillis = 180),
         label = "modoBg"
@@ -161,8 +165,8 @@ private fun BotaoModoSimetrico(
 
     val corTexto by animateColorAsState(
         targetValue = when {
-            selecionado -> Color.White
-            desabilitado -> Color(0xFFA0ACA5)
+            selecionado -> CardWhite
+            desabilitado -> CorSubTitulo
             else -> CorTitulo
         },
         animationSpec = tween(durationMillis = 180),

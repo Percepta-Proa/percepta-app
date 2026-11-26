@@ -13,19 +13,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Briefcase
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Flame
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.TrendingUp
+import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.rememberLightSelectionHaptic
+import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.screens.ofensiva.DiaDaSemana
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaUiState
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaViewModel
@@ -45,17 +47,38 @@ fun InicialScreen(
     onNavegarEvolucao: () -> Unit = {},
     onTrocarSituacao: () -> Unit = {},
     onCapturarMomento: () -> Unit = {},
-    onNavegarPlanos: () -> Unit = {}
+    onNavegarPlanos: () -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 )  {
-    val ofensivaState by ofensivaViewModel.uiState.collectAsState()
+    val ofensivaState by ofensivaViewModel.uiState.collectAsStateWithLifecycle()
+    val selectionHaptic = rememberLightSelectionHaptic()
 
     InicialContent(
         ofensivaState = ofensivaState,
-        onNavegarOfensiva = onNavegarOfensiva,
-        onNavegarEvolucao = onNavegarEvolucao,
-        onTrocarSituacao = onTrocarSituacao,
-        onCapturarMomento = onCapturarMomento,
-        onNavegarPlanos = onNavegarPlanos
+        onNavegarOfensiva = {
+            selectionHaptic()
+            onNavegarOfensiva()
+        },
+        onNavegarEvolucao = {
+            selectionHaptic()
+            onNavegarEvolucao()
+        },
+        onTrocarSituacao = {
+            selectionHaptic()
+            onTrocarSituacao()
+        },
+        onCapturarMomento = {
+            selectionHaptic()
+            onCapturarMomento()
+        },
+        onNavegarPlanos = {
+            selectionHaptic()
+            onNavegarPlanos()
+        },
+        onToggleTheme = {
+            selectionHaptic()
+            onToggleTheme()
+        }
     )
 }
 
@@ -66,7 +89,8 @@ fun InicialContent(
     onNavegarEvolucao: () -> Unit = {},
     onTrocarSituacao: () -> Unit = {},
     onCapturarMomento: () -> Unit = {},
-    onNavegarPlanos: () -> Unit = {}
+    onNavegarPlanos: () -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 ) {
     Box(
         modifier = Modifier
@@ -81,16 +105,30 @@ fun InicialContent(
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            // Top Header: "Início"
-            Text(
-                text = "Início",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = CorSubTitulo,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+            // Top Header: Logo Brand + PERCEPTA + Theme Toggle
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CamaleaoLogo(modifier = Modifier.size(32.dp))
+                    Text(
+                        text = "PERCEPTA",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp,
+                        color = CorTitulo
+                    )
+                }
 
-            // Header: Saudação + Ilustração
+                ThemeToggleButton(onToggleTheme = onToggleTheme)
+            }
+
+            // Header: Saudação
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -105,29 +143,11 @@ fun InicialContent(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Sua imagem, do seu jeito. Vamos observar o momento de hoje?",
-                        fontSize = 14.sp,
+                        text = "Seja percebido, Seja você",
+                        fontSize = 15.sp,
                         lineHeight = 20.sp,
+                        fontWeight = FontWeight.Medium,
                         color = CorSubTitulo
-                    )
-                }
-
-                Spacer(Modifier.width(16.dp))
-
-                // Ícone/Ilustração Percepta
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(FundoSelecao)
-                        .border(1.5.dp, VerdePercepta, CircleShape)
-                ) {
-                    Icon(
-                        imageVector = Lucide.Sparkles,
-                        contentDescription = "Percepta Logo",
-                        tint = VerdePercepta,
-                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
@@ -167,10 +187,11 @@ fun InicialContent(
                     onClick = onNavegarPlanos,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = VerdePercepta
+                        containerColor = VerdePercepta,
+                        contentColor = CardWhite
                     )
                 ) {
-                    Text("Conhecer planos")
+                    Text("Conhecer planos", color = CardWhite)
                 }
             }
 
@@ -187,13 +208,16 @@ fun InicialContent(
                         .fillMaxWidth()
                         .height(54.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = VerdePercepta)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VerdePercepta,
+                        contentColor = CardWhite
+                    )
                 ) {
                     Text(
                         text = "Capturar meu momento",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        color = CardWhite
                     )
                 }
 
@@ -393,69 +417,60 @@ private fun MiniStreakCard(
                 }
             }
         } else {
-
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                listOf("S", "T", "Q", "Q", "S", "S", "D").forEach { letra ->
-                    DiaDotFallback(letra = letra)
+                listOf("D", "S", "T", "Q", "Q", "S", "S").forEach { label ->
+                    Text(text = label, color = CorSubTitulo, fontSize = 12.sp)
                 }
             }
         }
     }
 }
 
-
 @Composable
 private fun DiaDot(dia: DiaDaSemana) {
-    val corFundo = when {
+    val forma = CircleShape
+    val corFundoDot = when {
         dia.concluido -> VerdePercepta
         dia.hoje -> FundoSelecao
         else -> FundoRodape
     }
-    val corBorda = when {
-        dia.concluido || dia.hoje -> VerdePercepta
+    val corBordaDot = when {
+        dia.concluido -> VerdePercepta
+        dia.hoje -> VerdePercepta
         else -> BordaPercepta
     }
-    val corTexto = when {
-        dia.concluido -> Color.White
-        dia.hoje -> VerdePercepta
-        else -> CorSubTitulo
-    }
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(corFundo)
-            .border(1.dp, corBorda, CircleShape)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
             text = dia.letra,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = corTexto
+            fontSize = 11.sp,
+            fontWeight = if (dia.hoje) FontWeight.Bold else FontWeight.Normal,
+            color = if (dia.hoje) VerdePercepta else CorSubTitulo
         )
-    }
-}
 
-@Composable
-private fun DiaDotFallback(letra: String) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(FundoRodape)
-            .border(1.dp, BordaPercepta, CircleShape)
-    ) {
-        Text(
-            text = letra,
-            fontSize = 12.sp,
-            color = CorSubTitulo
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(28.dp)
+                .clip(forma)
+                .background(corFundoDot)
+                .border(1.dp, corBordaDot, forma)
+        ) {
+            if (dia.concluido) {
+                Text(
+                    text = "✓",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = CardWhite
+                )
+            }
+        }
     }
 }
 
@@ -467,7 +482,7 @@ private fun CardEvolucaoAtalho(
     val forma = RoundedCornerShape(16.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth()
             .clip(forma)
@@ -476,63 +491,53 @@ private fun CardEvolucaoAtalho(
             .clickable(onClick = onClick)
             .padding(16.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(FundoSelecao)
-                .border(1.dp, VerdePercepta, CircleShape)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = Lucide.TrendingUp,
-                contentDescription = "Evolução",
-                tint = VerdePercepta,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(FundoSelecao)
+            ) {
+                Icon(
+                    imageVector = Lucide.TrendingUp,
+                    contentDescription = null,
+                    tint = VerdePercepta,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "Evolução",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = CorTitulo
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = "Revisite o que fez sentido para você.",
-                fontSize = 13.sp,
-                color = CorSubTitulo
-            )
+            Column {
+                Text(
+                    text = "Sua Evolução",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = CorTitulo
+                )
+                Text(
+                    text = "Acompanhe seus progressos",
+                    fontSize = 12.sp,
+                    color = CorSubTitulo
+                )
+            }
         }
 
         Icon(
             imageVector = Lucide.ChevronRight,
-            contentDescription = null,
+            contentDescription = "Ver evolução",
             tint = CorSubTitulo,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun InicialContentPreview() {
+fun InicialScreenPreview() {
     InicialContent(
-        ofensivaState = OfensivaUiState.Sucesso(
-            atual = 7,
-            maior = 12,
-            concluidoHoje = true,
-            semana = listOf(
-                DiaDaSemana("S", true, false),
-                DiaDaSemana("T", true, false),
-                DiaDaSemana("Q", true, false),
-                DiaDaSemana("Q", true, false),
-                DiaDaSemana("S", true, false),
-                DiaDaSemana("S", true, false),
-                DiaDaSemana("D", true, true)
-            )
-        )
+        ofensivaState = OfensivaUiState.Sucesso(atual = 3, maior = 7, concluidoHoje = true, semana = emptyList())
     )
 }

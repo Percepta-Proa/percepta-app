@@ -35,12 +35,10 @@ fun ProcessamentoScreen(
     LaunchedEffect(estado) {
         val sucesso = estado as? ProcessamentoUiState.Sucesso ?: return@LaunchedEffect
         flow.guardarResultado(sucesso.resultado)
-        // Já foi analisada: a foto não é mais necessária em lugar nenhum.
         flow.descartarFoto()
         onConcluido()
     }
 
-    // Bloqueia o botão de voltar enquanto a análise está no ar
     BackHandler(enabled = estado is ProcessamentoUiState.Enviando) { }
 
     when (val e = estado) {

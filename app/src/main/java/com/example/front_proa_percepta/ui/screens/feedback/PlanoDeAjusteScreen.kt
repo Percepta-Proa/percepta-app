@@ -15,23 +15,23 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.data.model.AlternativaInvestimento
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
-import com.example.front_proa_percepta.ui.theme.BordaAjuste
-import com.example.front_proa_percepta.ui.theme.FundoAjuste
-import com.example.front_proa_percepta.ui.theme.TextoAjuste
-import com.example.front_proa_percepta.ui.theme.TextoAjusteSecundario
-import com.example.front_proa_percepta.ui.theme.VerdeAjuste
-import com.example.front_proa_percepta.ui.theme.VerdeAjusteClaro
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.FundoRodape
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 data class Ajuste(
     val id: Int,
@@ -61,11 +61,7 @@ fun PlanoDeAjusteScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(VerdeAjusteClaro, FundoAjuste, Color.White)
-                )
-            )
+            .background(CorFundo)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
 
@@ -82,98 +78,90 @@ fun PlanoDeAjusteScreen(
 
                 Text(
                     text = "Pequenos ajustes.\nGrandes mudanças.",
-                    fontSize = 34.sp,
-                    lineHeight = 38.sp,
+                    fontSize = 32.sp,
+                    lineHeight = 36.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = TextoAjuste
+                    color = CorTitulo
                 )
 
                 Spacer(Modifier.height(12.dp))
 
                 Text(
                     text = "Experimente um por vez e perceba o que combina com a sua intenção.",
-                    fontSize = 18.sp,
-                    lineHeight = 26.sp,
-                    color = TextoAjusteSecundario
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                    color = CorSubTitulo
                 )
 
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
 
                 Text(
                     text = "PARA ESTE MOMENTO",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.5.sp,
-                    color = TextoAjusteSecundario
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp,
+                    color = CorSubTitulo
                 )
 
                 Spacer(Modifier.height(10.dp))
 
-                if (ajustes.isEmpty()) {
-                    Text(
-                        text = "Nenhum ajuste sugerido para esta leitura.",
-                        fontSize = 15.sp,
-                        color = TextoAjusteSecundario
-                    )
-                } else {
-                    Card(
-                        shape = RoundedCornerShape(28.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                            ajustes.forEachIndexed { index, ajuste ->
-                                val marcado = ajuste.id in experimentados
-                                AjusteItem(
-                                    ajuste = ajuste,
-                                    marcado = marcado,
-                                    onClick = {
-                                        if (marcado) experimentados.remove(ajuste.id)
-                                        else experimentados.add(ajuste.id)
-                                    }
-                                )
-                                if (index < ajustes.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(start = 48.dp),
-                                        color = BordaAjuste
-                                    )
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardWhite),
+                    border = BorderStroke(1.dp, BordaPercepta),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        ajustes.forEachIndexed { index, ajuste ->
+                            val marcado = ajuste.id in experimentados
+                            AjusteItem(
+                                ajuste = ajuste,
+                                marcado = marcado,
+                                onClick = {
+                                    if (marcado) experimentados.remove(ajuste.id)
+                                    else experimentados.add(ajuste.id)
                                 }
+                            )
+                            if (index < ajustes.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 48.dp),
+                                    color = BordaPercepta
+                                )
                             }
                         }
                     }
+                }
 
-                    Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "${experimentados.size} de ${ajustes.size} experimentados",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextoAjuste
-                        )
-                        Text(
-                            text = "No seu tempo",
-                            fontSize = 14.sp,
-                            color = TextoAjusteSecundario
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    LinearProgressIndicator(
-                        progress = { experimentados.size / ajustes.size.toFloat() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(CircleShape),
-                        color = VerdeAjuste,
-                        trackColor = BordaAjuste
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "${experimentados.size} de ${ajustes.size} experimentados",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = CorTitulo
+                    )
+                    Text(
+                        text = "No seu tempo",
+                        fontSize = 13.sp,
+                        color = CorSubTitulo
                     )
                 }
+
+                Spacer(Modifier.height(8.dp))
+
+                LinearProgressIndicator(
+                    progress = { experimentados.size / (ajustes.size.takeIf { it > 0 } ?: 1).toFloat() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(CircleShape),
+                    color = VerdePercepta,
+                    trackColor = BordaPercepta
+                )
 
                 if (investimento?.semCusto != null || investimento?.baixoCusto != null) {
                     Spacer(Modifier.height(28.dp))
@@ -183,7 +171,7 @@ fun PlanoDeAjusteScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 0.5.sp,
-                        color = TextoAjusteSecundario
+                        color = CorSubTitulo
                     )
 
                     Spacer(Modifier.height(10.dp))
@@ -200,17 +188,27 @@ fun PlanoDeAjusteScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(FundoRodape)
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TextButton(onClick = { onVerEvolucao() }) {
+                Button(
+                    onClick = { onVerEvolucao() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VerdePercepta,
+                        contentColor = CardWhite
+                    )
+                ) {
                     Text(
                         text = "Ver minha evolução",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VerdeAjuste
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CardWhite
                     )
                 }
             }
@@ -229,30 +227,22 @@ private fun TopBar(onVoltar: () -> Unit) {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .size(44.dp)
-                .shadow(2.dp, CircleShape)
+                .size(40.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(FundoSelecao)
                 .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "‹", fontSize = 26.sp, color = TextoAjuste)
+            Text(text = "‹", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = CorTitulo)
         }
 
         Text(
             text = "Seus ajustes",
             modifier = Modifier.align(Alignment.Center),
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            color = TextoAjuste,
+            color = CorTitulo,
             textAlign = TextAlign.Center
-        )
-
-        Text(
-            text = "",
-            modifier = Modifier.align(Alignment.CenterEnd),
-            fontSize = 14.sp,
-            color = TextoAjusteSecundario
         )
     }
 }
@@ -271,21 +261,20 @@ private fun AjusteItem(
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.Top
     ) {
-        // Círculo de seleção
         Box(
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
                 .then(
-                    if (marcado) Modifier.background(VerdeAjuste)
+                    if (marcado) Modifier.background(VerdePercepta)
                     else Modifier
-                        .background(Color.White)
-                        .border(BorderStroke(1.5.dp, BordaAjuste), CircleShape)
+                        .background(CardWhite)
+                        .border(BorderStroke(1.5.dp, BordaPercepta), CircleShape)
                 ),
             contentAlignment = Alignment.Center
         ) {
             if (marcado) {
-                Text(text = "✓", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(text = "✓", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = CardWhite)
             }
         }
 
@@ -297,13 +286,14 @@ private fun AjusteItem(
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoAjuste
+                color = CorTitulo
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (marcado) "${ajuste.categoria} · Experimentado" else ajuste.categoria,
                 fontSize = 13.sp,
-                color = if (marcado) VerdeAjuste else TextoAjusteSecundario
+                fontWeight = FontWeight.Medium,
+                color = if (marcado) VerdePercepta else CorSubTitulo
             )
         }
     }
@@ -316,7 +306,7 @@ private fun InvestimentoCard(titulo: String, alternativa: AlternativaInvestiment
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = CardWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -325,21 +315,21 @@ private fun InvestimentoCard(titulo: String, alternativa: AlternativaInvestiment
                 text = titulo,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = VerdeAjuste
+                color = VerdePercepta
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = texto,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
-                color = TextoAjuste
+                color = CorTitulo
             )
             if (prioridade != null) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "Prioridade: $prioridade",
                     fontSize = 13.sp,
-                    color = TextoAjusteSecundario
+                    color = CorSubTitulo
                 )
             }
         }

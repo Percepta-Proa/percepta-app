@@ -35,6 +35,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
@@ -98,14 +100,12 @@ fun PreparacaoFotoScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(CorFundo)
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Cabeçalho moderno
             CabecalhoScan(onVoltar = onVoltar)
 
-            // Câmera ao vivo com Guia de Silhueta Leve
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,7 +120,6 @@ fun PreparacaoFotoScreen(
                         }
                     )
 
-                    // Overlay de Silhueta / Guia de Enquadramento em Canvas
                     GuiaSilhuetaOverlay(modifier = Modifier.fillMaxSize())
                 } else {
                     Box(
@@ -138,13 +137,11 @@ fun PreparacaoFotoScreen(
                 }
             }
 
-
             RodapeScan(
                 habilitado = temPermissoes && !estadoCamera.capturandoFoto,
                 capturando = estadoCamera.capturandoFoto,
                 erro = estadoCamera.mensagemErro,
                 onCapturar = {
-                    // A foto vai só para a memória do fluxo e segue direto para o envio.
                     cameraViewModel.capturarFoto { bytes ->
                         flow.guardarFoto(bytes)
                         onEnviar()
@@ -153,7 +150,6 @@ fun PreparacaoFotoScreen(
             )
         }
 
-        // Pop-up de permissão moderno
         AnimatedVisibility(
             visible = mostrarDialogPermissao && !temPermissoes,
             enter = fadeIn(),
@@ -179,7 +175,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(CorFundo)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -187,7 +183,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(Color.White)
+                .background(CorFundo)
                 .clickable(onClick = onVoltar),
             contentAlignment = Alignment.Center
         ) {
@@ -208,12 +204,7 @@ private fun CabecalhoScan(onVoltar: () -> Unit) {
             color = CorTitulo
         )
 
-        Text(
-            text = "",
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = CorSubTitulo
-        )
+        Spacer(modifier = Modifier.width(40.dp))
     }
 }
 
@@ -226,7 +217,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
         val strokeWidth = 2.dp.toPx()
         val corGuia = Color.White.copy(alpha = 0.65f)
 
-        // Moldura arredondada principal
         drawRoundRect(
             color = corGuia,
             topLeft = Offset(w * 0.08f, h * 0.06f),
@@ -235,7 +225,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth)
         )
 
-        // Silhueta da Cabeça
         val centroCabeca = Offset(w * 0.5f, h * 0.32f)
         val raioX = w * 0.20f
         val raioY = h * 0.14f
@@ -246,7 +235,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth)
         )
 
-        // Silhueta dos Ombros
         val caminhoOmbros = Path().apply {
             moveTo(w * 0.18f, h * 0.70f)
             cubicTo(
@@ -273,7 +261,7 @@ private fun RodapeScan(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(CorFundo)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -290,7 +278,7 @@ private fun RodapeScan(
                 text = if (capturando) "Capturando..." else "Analisar meu momento",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = CardWhite
             )
         }
 

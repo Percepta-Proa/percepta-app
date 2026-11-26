@@ -7,18 +7,28 @@ class ProcessadorLuminancia {
     fun calcularLuminanciaMedia(imagemProxy: ImageProxy): Double {
         val planoY = imagemProxy.planes.firstOrNull() ?: return 0.0
         val buffer = planoY.buffer.duplicate()
-        val bytes = ByteArray(buffer.remaining())
-        buffer.get(bytes)
-
-        if (bytes.isEmpty()) return 0.0
+        val inicioBuffer = buffer.position()
+        val limiteBuffer = buffer.limit()
+        val passoHorizontal = (imagemProxy.width / 120).coerceAtLeast(1)
+        val passoVertical = (imagemProxy.height / 90).coerceAtLeast(1)
+        val rowStride = planoY.rowStride
+        val pixelStride = planoY.pixelStride
 
         var somaLuminancia = 0L
-        for (byte in bytes) {
-            somaLuminancia += (byte.toInt() and 0xFF)
+        var amostras = 0
+        for (y in 0 until imagemProxy.height step passoVertical) {
+            for (x in 0 until imagemProxy.width step passoHorizontal) {
+                val indice = inicioBuffer + y * rowStride + x * pixelStride
+                if (indice < limiteBuffer) {
+                    somaLuminancia += buffer.get(indice).toInt() and 0xFF
+                    amostras++
+                }
+            }
         }
 
-        val mediaByte = somaLuminancia.toDouble() / bytes.size.toDouble()
-        // Retorna a porcentagem de luminância (0.0% a 100.0%)
+        if (amostras == 0) return 0.0
+
+        val mediaByte = somaLuminancia.toDouble() / amostras
         return (mediaByte / 255.0) * 100.0
     }
 }

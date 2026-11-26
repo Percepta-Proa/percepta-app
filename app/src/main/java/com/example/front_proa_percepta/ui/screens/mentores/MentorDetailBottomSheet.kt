@@ -46,6 +46,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
+import com.example.front_proa_percepta.ui.theme.VerdePerceptaSecundario
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,8 +66,8 @@ fun MentorDetailBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White,
-        scrimColor = Color(0xFF0B2D4A).copy(alpha = 0.54f),
+        containerColor = CardWhite,
+        scrimColor = CorTitulo.copy(alpha = 0.54f),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = {
             Box(
@@ -74,7 +81,7 @@ fun MentorDetailBottomSheet(
                         .width(40.dp)
                         .height(4.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFCBD5E1))
+                        .background(BordaPercepta)
                 )
                 Surface(
                     modifier = Modifier
@@ -84,13 +91,13 @@ fun MentorDetailBottomSheet(
                         .clip(CircleShape)
                         .clickable(onClick = onDismiss),
                     shape = CircleShape,
-                    color = Color(0xFFF1F5F9)
+                    color = FundoSelecao
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Fechar",
-                            tint = Color(0xFF1E293B),
+                            tint = CorTitulo,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -139,13 +146,13 @@ private fun MentorDetailSheetContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(Color(0xFFE2E8F0)),
+                            .background(BordaPercepta),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Person,
                             contentDescription = mentor.name,
-                            tint = Color(0xFF64748B),
+                            tint = CorSubTitulo,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -156,10 +163,10 @@ private fun MentorDetailSheetContent(
                         .size(16.dp)
                         .align(Alignment.BottomEnd)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        .background(CardWhite)
                         .padding(2.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFB5E8D8))
+                        .background(VerdePerceptaSecundario)
                 )
             }
 
@@ -168,14 +175,14 @@ private fun MentorDetailSheetContent(
                     text = mentor.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B),
+                    color = CorTitulo,
                     lineHeight = 26.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = mentor.roleDetail,
                     fontSize = 13.5.sp,
-                    color = Color(0xFF475569)
+                    color = CorSubTitulo
                 )
             }
         }
@@ -186,16 +193,16 @@ private fun MentorDetailSheetContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = CircleShape, color = Color(0xFFB5E8D8)) {
+            Surface(shape = CircleShape, color = VerdePerceptaSecundario) {
                 Text(
                     text = mentor.responseTime,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1E293B),
+                    color = CorTitulo,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                 )
             }
-            Surface(shape = CircleShape, color = Color(0xFFEFE9FF)) {
+            Surface(shape = CircleShape, color = FundoSelecao) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -204,14 +211,14 @@ private fun MentorDetailSheetContent(
                     Icon(
                         imageVector = Icons.Rounded.ChatBubble,
                         contentDescription = null,
-                        tint = Color(0xFF6D4FD8),
+                        tint = VerdePercepta,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "${mentor.feedbackCount} devolutivas",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF334155)
+                        color = CorSubTitulo
                     )
                 }
             }
@@ -222,7 +229,7 @@ private fun MentorDetailSheetContent(
             text = "Como posso te ajudar na prática:",
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            color = CorTitulo
         )
         Spacer(modifier = Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -232,14 +239,14 @@ private fun MentorDetailSheetContent(
                         text = "•",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B),
+                        color = VerdePercepta,
                         modifier = Modifier.padding(end = 8.dp)
                     )
                     Text(
                         text = bulletText,
                         fontSize = 13.5.sp,
                         lineHeight = 18.sp,
-                        color = Color(0xFF1E293B),
+                        color = CorSubTitulo,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -251,7 +258,7 @@ private fun MentorDetailSheetContent(
             text = "Contextos:",
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            color = CorTitulo
         )
         Spacer(modifier = Modifier.height(10.dp))
         FlowRow(
@@ -259,11 +266,11 @@ private fun MentorDetailSheetContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             mentor.contexts.forEach { contextLabel ->
-                Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFFEFE9FF)) {
+                Surface(shape = RoundedCornerShape(10.dp), color = FundoSelecao) {
                     Text(
                         text = contextLabel,
                         fontSize = 12.5.sp,
-                        color = Color(0xFF334155),
+                        color = CorSubTitulo,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                     )
                 }
@@ -278,7 +285,7 @@ private fun MentorDetailSheetContent(
                 .height(50.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF6D4FD8),
+                containerColor = VerdePercepta,
                 contentColor = Color.White
             )
         ) {
@@ -294,7 +301,7 @@ private fun MentorDetailSheetContent(
             text = "Fotos e dados não serão compartilhados sem o\nseu consentimento.",
             fontSize = 11.5.sp,
             lineHeight = 15.sp,
-            color = Color(0xFF475569),
+            color = CorSubTitulo,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )

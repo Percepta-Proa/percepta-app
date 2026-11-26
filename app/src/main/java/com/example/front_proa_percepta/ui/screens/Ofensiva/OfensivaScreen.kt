@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.Flame
@@ -56,14 +56,16 @@ fun OfensivaScreen(
     viewModel: OfensivaViewModel,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
-    onContinuar: () -> Unit = {}
+    onContinuar: () -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 ) {
-    val estado by viewModel.uiState.collectAsState()
+    val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     OfensivaContent(
         estado = estado,
         onVoltar = onVoltar,
         onContinuar = onContinuar,
+        onToggleTheme = onToggleTheme,
         modifier = modifier
     )
 }
@@ -73,12 +75,13 @@ fun OfensivaContent(
     estado: OfensivaUiState,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
-    onContinuar: () -> Unit = {}
+    onContinuar: () -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = CorFundo,
-        topBar = { OfensivaNav(onVoltar = onVoltar) },
+        topBar = { OfensivaNav(onVoltar = onVoltar, onToggleTheme = onToggleTheme) },
         bottomBar = { OfensivaFooter(onContinuar = onContinuar) }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
@@ -265,39 +268,48 @@ private fun DiaBolinha(dia: DiaDaSemana) {
 @Composable
 private fun OfensivaNav(
     onVoltar: () -> Unit,
+    onToggleTheme: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .background(CorFundo)
             .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(CorFundo)
-                .clickable { onVoltar() }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                imageVector = Lucide.ChevronLeft,
-                contentDescription = "Voltar",
-                modifier = Modifier.size(18.dp),
-                tint = CorTitulo
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(FundoSelecao)
+                    .clickable { onVoltar() }
+            ) {
+                Icon(
+                    imageVector = Lucide.ChevronLeft,
+                    contentDescription = "Voltar",
+                    modifier = Modifier.size(18.dp),
+                    tint = CorTitulo
+                )
+            }
+            com.example.front_proa_percepta.ui.components.CamaleaoLogo(modifier = Modifier.size(26.dp))
+            Text(
+                "PERCEPTA",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                color = CorTitulo
             )
         }
 
-        Text(
-            "Sua ofensiva",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = CorTitulo,
-            modifier = Modifier.align(Alignment.Center)
-        )
+        com.example.front_proa_percepta.ui.components.ThemeToggleButton(onToggleTheme = onToggleTheme)
     }
 }
 

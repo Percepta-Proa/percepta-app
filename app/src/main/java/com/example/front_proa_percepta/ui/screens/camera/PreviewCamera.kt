@@ -25,6 +25,18 @@ fun PreviewCamera(
     onSurfaceProviderPronto: (LifecycleOwner, Preview.SurfaceProvider) -> Unit
 ) {
     var cameraVisivel by remember { mutableStateOf(false) }
+    val ultimoSurfaceVinculado = remember(lifecycleOwner) {
+        mutableStateOf<Preview.SurfaceProvider?>(null)
+    }
+    val vincularSeNecessario: (LifecycleOwner, Preview.SurfaceProvider) -> Unit =
+        remember(lifecycleOwner, onSurfaceProviderPronto) {
+            { owner, surfaceProvider ->
+                if (ultimoSurfaceVinculado.value !== surfaceProvider) {
+                    ultimoSurfaceVinculado.value = surfaceProvider
+                    onSurfaceProviderPronto(owner, surfaceProvider)
+                }
+            }
+        }
 
     val alphaPreview by animateFloatAsState(
         targetValue = if (cameraVisivel) 1f else 0f,
@@ -39,10 +51,11 @@ fun PreviewCamera(
         val observer = LifecycleEventObserver { owner, event ->
             if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
                 previewViewRef?.surfaceProvider?.let { surfaceProvider ->
-                    Log.d("CameraX", "Lifecycle ${event.name}: vinculando câmera...")
-                    onSurfaceProviderPronto(owner, surfaceProvider)
+                    vincularSeNecessario(owner, surfaceProvider)
                     cameraVisivel = true
                 }
+            } else if (event == Lifecycle.Event.ON_STOP) {
+                ultimoSurfaceVinculado.value = null
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -59,7 +72,7 @@ fun PreviewCamera(
                 post {
                     Log.d("CameraX", "PreviewView criada e surfaceProvider pronto.")
                     previewViewRef = this
-                    onSurfaceProviderPronto(lifecycleOwner, surfaceProvider)
+                    vincularSeNecessario(lifecycleOwner, surfaceProvider)
                     cameraVisivel = true
                 }
             }
