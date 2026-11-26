@@ -94,7 +94,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 composable(Rotas.PREPARACAO_PASSO2) { entry ->
                     PreparacaoFotoScreen(
                         flow = fluxoDaAnalise(entry, navController),
-                        onEnviar = { navController.navigate(Rotas.CAMERA) },
+                        onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
                         onVoltar = { navController.popBackStack() }
                     )
                 }
@@ -114,6 +114,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                                 popUpTo(Rotas.PREPARACAO_PASSO1)
                             }
                         },
+                        onVoltar = { navController.popBackStack() }
                     )
                 }
 

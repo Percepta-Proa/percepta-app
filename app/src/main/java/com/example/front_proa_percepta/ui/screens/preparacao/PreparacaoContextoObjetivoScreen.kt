@@ -55,13 +55,17 @@ fun PreparacaoContextoObjetivoScreen(
 ) {
     val estado by preparacaoViewModel.uiState.collectAsState()
     val contextoState by preparacaoViewModel.contextoState.collectAsState()
+    val objetivoState by preparacaoViewModel.objetivoState.collectAsState()
 
-    val opcoesImagem = remember {
-        listOf("Confiança", "Profissionalismo", "Criatividade")
+    val listaObjetivos = when (val o = objetivoState) {
+        is ObjetivoUiState.Sucesso -> o.objetivos
+        else -> emptyList()
     }
 
-    val contextos = when (val c = contextoState) {
-        is ContextoUiState.Sucesso -> c.contextos.map { it.nome }
+    val opcoesImagem = listaObjetivos.map { it.nome }
+
+    val listaContextos = when (val c = contextoState) {
+        is ContextoUiState.Sucesso -> c.contextos
         else -> emptyList()
     }
 
@@ -102,7 +106,6 @@ fun PreparacaoContextoObjetivoScreen(
 
         }
 
-        // Conteúdo principal
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -128,7 +131,6 @@ fun PreparacaoContextoObjetivoScreen(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            // Título e contador das opções
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -149,7 +151,6 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            // Opções simétricas em duas colunas com animação de 150ms
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -183,7 +184,6 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorSubTitulo
             )
 
-            // Cartão de contexto modernizado
             Box {
                 Surface(
                     modifier = Modifier
@@ -263,17 +263,17 @@ fun PreparacaoContextoObjetivoScreen(
                     onDismissRequest = { menuContextoAberto = false },
                     modifier = Modifier.background(Color.White)
                 ) {
-                    contextos.forEach { contexto ->
+                    listaContextos.forEach { contextoObj ->
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = contexto,
+                                    text = contextoObj.nome,
                                     color = CorTitulo,
                                     fontWeight = FontWeight.Medium
                                 )
                             },
                             onClick = {
-                                preparacaoViewModel.selecionarContexto(contexto)
+                                preparacaoViewModel.selecionarContexto(contextoObj.nome, contextoObj.id)
                                 menuContextoAberto = false
                             }
                         )
@@ -289,7 +289,6 @@ fun PreparacaoContextoObjetivoScreen(
             )
         }
 
-        // Rodapé modernizado
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -299,8 +298,20 @@ fun PreparacaoContextoObjetivoScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
-                onClick = onNext,
-                enabled = estado.podeContinuar,
+                onClick = {
+                    val objetivoId = listaObjetivos
+                        .firstOrNull { it.nome == estado.imagensSelecionadas.firstOrNull() }?.id
+                    flow.atualizarFormulario(
+                        flow.formulario.value.copy(
+                            objetivoId = objetivoId,
+                            contextoId = estado.contextoSelecionadoId
+                        )
+                    )
+                    onNext()
+                },
+                enabled = estado.podeContinuar
+                        && listaObjetivos.isNotEmpty()
+                        && estado.contextoSelecionadoId != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

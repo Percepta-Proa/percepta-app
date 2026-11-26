@@ -3,8 +3,10 @@ package com.example.front_proa_percepta.ui.screens.preparacao
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.front_proa_percepta.data.model.Contexto
+import com.example.front_proa_percepta.data.model.Objetivo
 import com.example.front_proa_percepta.data.remote.ResultadoRede
 import com.example.front_proa_percepta.data.repository.RepositoryContexto
+import com.example.front_proa_percepta.data.repository.RepositoryObjetivo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -17,33 +19,58 @@ sealed interface ContextoUiState {
     data class Sucesso(val contextos: List<Contexto>) : ContextoUiState
 }
 
+sealed interface ObjetivoUiState {
+    data object Carregando : ObjetivoUiState
+    data object Vazio : ObjetivoUiState
+    data class Erro(val mensagem: String) : ObjetivoUiState
+    data class Sucesso(val objetivos: List<Objetivo>) : ObjetivoUiState
+}
+
 data class PreparacaoUiState(
     val imagensSelecionadas: List<String> = emptyList(),
-    val contextoSelecionado: String? = null
+    val contextoSelecionado: String? = null,
+    val contextoSelecionadoId: String? = null
 ) {
-        val podeContinuar: Boolean
-        get() = imagensSelecionadas.isNotEmpty() &&
-                contextoSelecionado != null
+    val podeContinuar: Boolean
+        get() = imagensSelecionadas.isNotEmpty() && contextoSelecionado != null
 }
 
 class PreparacaoViewModel(
-    private val repository: RepositoryContexto = RepositoryContexto()
+    private val repositoryContexto: RepositoryContexto = RepositoryContexto(),
+    private val repositoryObjetivo: RepositoryObjetivo = RepositoryObjetivo()
 ) : ViewModel() {
 
     private val _contextoState = MutableStateFlow<ContextoUiState>(ContextoUiState.Carregando)
     val contextoState = _contextoState.asStateFlow()
 
-    init {carregarContextos()}
+    private val _objetivoState = MutableStateFlow<ObjetivoUiState>(ObjetivoUiState.Carregando)
+    val objetivoState = _objetivoState.asStateFlow()
 
-    fun carregarContextos(){
+    init {
+        carregarContextos()
+        carregarObjetivos()
+    }
+
+    fun carregarContextos() {
         _contextoState.value = ContextoUiState.Carregando
-
         viewModelScope.launch {
-            _contextoState.value = when (val r = repository.listar_contexto()) {
-               is ResultadoRede.Falha -> ContextoUiState.Erro(r.erro.mensagem)
-               is ResultadoRede.Sucesso ->
-                   if(r.dado.isEmpty()) ContextoUiState.Vazio
-                   else ContextoUiState.Sucesso(r.dado)
+            _contextoState.value = when (val r = repositoryContexto.listar_contexto()) {
+                is ResultadoRede.Falha -> ContextoUiState.Erro(r.erro.mensagem)
+                is ResultadoRede.Sucesso ->
+                    if (r.dado.isEmpty()) ContextoUiState.Vazio
+                    else ContextoUiState.Sucesso(r.dado)
+            }
+        }
+    }
+
+    fun carregarObjetivos() {
+        _objetivoState.value = ObjetivoUiState.Carregando
+        viewModelScope.launch {
+            _objetivoState.value = when (val r = repositoryObjetivo.listarObjetivos()) {
+                is ResultadoRede.Falha -> ObjetivoUiState.Erro(r.erro.mensagem)
+                is ResultadoRede.Sucesso ->
+                    if (r.dado.isEmpty()) ObjetivoUiState.Vazio
+                    else ObjetivoUiState.Sucesso(r.dado)
             }
         }
     }
@@ -56,14 +83,12 @@ class PreparacaoViewModel(
             when {
                 imagem in estado.imagensSelecionadas ->
                     estado.copy(
-                        imagensSelecionadas =
-                            estado.imagensSelecionadas - imagem
+                        imagensSelecionadas = estado.imagensSelecionadas - imagem
                     )
 
                 estado.imagensSelecionadas.size < 2 ->
                     estado.copy(
-                        imagensSelecionadas =
-                            estado.imagensSelecionadas + imagem
+                        imagensSelecionadas = estado.imagensSelecionadas + imagem,
                     )
 
                 else -> estado
@@ -71,9 +96,12 @@ class PreparacaoViewModel(
         }
     }
 
-    fun selecionarContexto(contexto: String) {
+    fun selecionarContexto(contextoNome: String, contextoId: String? = null) {
         _uiState.update {
-            it.copy(contextoSelecionado = contexto)
+            it.copy(
+                contextoSelecionado = contextoNome,
+                contextoSelecionadoId = contextoId
+            )
         }
     }
 }

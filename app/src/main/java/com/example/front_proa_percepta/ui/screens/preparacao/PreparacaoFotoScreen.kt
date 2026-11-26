@@ -27,12 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
@@ -51,6 +51,8 @@ fun PreparacaoFotoScreen(
 ) {
     val contexto = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    val estadoCamera by cameraViewModel.estadoCamera.collectAsState()
 
     var temPermissoes by remember {
         mutableStateOf(
@@ -136,8 +138,19 @@ fun PreparacaoFotoScreen(
                 }
             }
 
-            // Rodapé com botão principal fixo
-            RodapeScan(onEnviar = onEnviar)
+
+            RodapeScan(
+                habilitado = temPermissoes && !estadoCamera.capturandoFoto,
+                capturando = estadoCamera.capturandoFoto,
+                erro = estadoCamera.mensagemErro,
+                onCapturar = {
+                    // A foto vai só para a memória do fluxo e segue direto para o envio.
+                    cameraViewModel.capturarFoto { bytes ->
+                        flow.guardarFoto(bytes)
+                        onEnviar()
+                    }
+                }
+            )
         }
 
         // Pop-up de permissão moderno
@@ -251,7 +264,12 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RodapeScan(onEnviar: () -> Unit) {
+private fun RodapeScan(
+    habilitado: Boolean,
+    capturando: Boolean,
+    erro: String?,
+    onCapturar: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -260,7 +278,8 @@ private fun RodapeScan(onEnviar: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Button(
-            onClick = onEnviar,
+            onClick = onCapturar,
+            enabled = habilitado,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
@@ -268,7 +287,7 @@ private fun RodapeScan(onEnviar: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = VerdePercepta)
         ) {
             Text(
-                text = "Analisar meu momento",
+                text = if (capturando) "Capturando..." else "Analisar meu momento",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -278,9 +297,9 @@ private fun RodapeScan(onEnviar: () -> Unit) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Enquadre seu rosto e postura na marcação.",
+            text = erro ?: "Enquadre seu rosto e postura na marcação.",
             fontSize = 12.sp,
-            color = CorSubTitulo
+            color = if (erro != null) MaterialTheme.colorScheme.error else CorSubTitulo
         )
     }
 }
