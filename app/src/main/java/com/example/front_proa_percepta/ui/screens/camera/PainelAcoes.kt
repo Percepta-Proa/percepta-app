@@ -7,6 +7,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -29,15 +34,19 @@ fun PainelAcoes(
     gravandoVoz: Boolean,
     desabilitado: Boolean
 ) {
+    // Comentados botões de postura, roupa e áudio conforme solicitado:
+    /*
     var modoSelecionado by remember { mutableStateOf(ModoAnalise.COMPLETA) }
+    */
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.White)
             .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        /*
         // Grid simétrico 2x2 com cantos de 16dp e animação de 150-200ms
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -95,6 +104,38 @@ fun PainelAcoes(
                 },
                 modifier = Modifier.weight(1f)
             )
+        }
+        */
+
+        // Botão completo renomeado para ícone de câmera (Analisar Completa)
+        Button(
+            onClick = { aoExecutarAnalise(ModoAnalise.COMPLETA) },
+            enabled = !desabilitado,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = VerdePercepta,
+                disabledContainerColor = Color(0xFFF2F4F3)
+            )
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = "Câmera",
+                    tint = Color.White
+                )
+                Text(
+                    text = "Analisar",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
         }
     }
 }

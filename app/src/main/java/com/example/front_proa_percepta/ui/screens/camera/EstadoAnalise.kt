@@ -1,6 +1,6 @@
 package com.example.front_proa_percepta.ui.screens.camera
 
-import com.example.front_proa_percepta.domain.ResultadoAnalise
+import com.example.front_proa_percepta.data.model.ResultadoAnalise
 
 sealed interface EstadoAnalise {
     object Ocioso : EstadoAnalise
