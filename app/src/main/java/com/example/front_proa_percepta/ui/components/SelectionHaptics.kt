@@ -13,18 +13,32 @@ import androidx.compose.ui.platform.LocalContext
 fun rememberLightSelectionHaptic(): () -> Unit {
     val context = LocalContext.current
     val vibrator = remember(context) { context.selectionVibrator() }
-
     return remember(vibrator) {
         {
-            if (vibrator?.hasVibrator() == true) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createOneShot(25, 55))
-                } else {
-                    @Suppress("DEPRECATION")
-                    vibrator.vibrate(65)
-                }
-            }
+            vibrator?.vibrateSelectionHaptic(durationMillis = 40, amplitude = 100)
         }
+    }
+}
+
+@Composable
+fun rememberSelectionHaptic(): () -> Unit {
+    val context = LocalContext.current
+    val vibrator = remember(context) { context.selectionVibrator() }
+    return remember(vibrator) {
+        {
+            vibrator?.vibrateSelectionHaptic(durationMillis = 80, amplitude = 140)
+        }
+    }
+}
+
+private fun Vibrator.vibrateSelectionHaptic(durationMillis: Long, amplitude: Int) {
+    if (!hasVibrator()) return
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        vibrate(VibrationEffect.createOneShot(durationMillis, amplitude))
+    } else {
+        @Suppress("DEPRECATION")
+        vibrate(durationMillis)
     }
 }
 

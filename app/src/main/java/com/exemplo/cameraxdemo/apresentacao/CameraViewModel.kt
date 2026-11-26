@@ -1,6 +1,7 @@
 package com.exemplo.cameraxdemo.apresentacao
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.camera.core.Preview
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LifecycleOwner
@@ -38,6 +39,7 @@ class CameraViewModel(
 
     private var ultimoLifecycleOwner: LifecycleOwner? = null
     private var ultimoSurfaceProvider: Preview.SurfaceProvider? = null
+    private var ultimaAtualizacaoVisualMs = 0L
 
     fun atualizarPermissaoCamera(concedida: Boolean) {
         _estadoCamera.update { it.copy(temPermissaoCamera = concedida) }
@@ -57,11 +59,15 @@ class CameraViewModel(
             processadorQuadro = processadorQuadro,
             usarFrontal = _estadoCamera.value.usandoCameraFrontal,
             aoAtualizarResultado = { resultadoQuadro ->
-                _estadoCamera.update {
-                    it.copy(
-                        luminanciaAtual = resultadoQuadro.luminanciaMedia,
-                        metricasPoseAtuais = resultadoQuadro.metricasPose
-                    )
+                val agoraMs = SystemClock.elapsedRealtime()
+                if (agoraMs - ultimaAtualizacaoVisualMs >= INTERVALO_ATUALIZACAO_VISUAL_MS) {
+                    ultimaAtualizacaoVisualMs = agoraMs
+                    _estadoCamera.update {
+                        it.copy(
+                            luminanciaAtual = resultadoQuadro.luminanciaMedia,
+                            metricasPoseAtuais = resultadoQuadro.metricasPose
+                        )
+                    }
                 }
             },
             aoFalhar = { erro ->
@@ -152,6 +158,10 @@ class CameraViewModel(
         taxaSilencio = taxaSilencio,
         estabilidadeTom = estabilidadeTom
     )
+
+    private companion object {
+        const val INTERVALO_ATUALIZACAO_VISUAL_MS = 250L
+    }
 }
 
 //update @nyxaev 12/11

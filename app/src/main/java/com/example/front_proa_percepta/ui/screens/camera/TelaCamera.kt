@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Cameraswitch
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardBackground
 import com.example.front_proa_percepta.ui.theme.CardWhite
@@ -37,6 +37,11 @@ import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
+import com.exemplo.cameraxdemo.apresentacao.CameraViewModel
+import com.exemplo.cameraxdemo.apresentacao.EstadoAnalise
+import com.exemplo.cameraxdemo.apresentacao.PainelAcoes
+import com.exemplo.cameraxdemo.apresentacao.PermissaoDialog
+import com.exemplo.cameraxdemo.apresentacao.PreviewCamera
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,8 +50,8 @@ fun TelaCamera(
     onVoltar: (() -> Unit)? = null,
     onAvancar: (() -> Unit)? = null
 ) {
-    val estadoCamera by viewModel.estadoCamera.collectAsState()
-    val estadoAnalise by viewModel.estadoAnalise.collectAsState()
+    val estadoCamera by viewModel.estadoCamera.collectAsStateWithLifecycle()
+    val estadoAnalise by viewModel.estadoAnalise.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val contexto = androidx.compose.ui.platform.LocalContext.current
 

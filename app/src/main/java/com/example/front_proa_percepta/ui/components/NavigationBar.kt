@@ -72,6 +72,9 @@ fun NavBar(
                         selectionHaptic()
                     }
                     navController?.navigate(item.route) {
+                        popUpTo(Rotas.GRAFO_PRINCIPAL) {
+                            saveState = true
+                        }
                         launchSingleTop = true
                         restoreState = true
                     }

@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -41,6 +41,7 @@ import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
+import com.example.front_proa_percepta.ui.screens.camera.TelaCamera
 import com.example.front_proa_percepta.ui.screens.mentores.MentorChatScreen
 import com.example.front_proa_percepta.ui.screens.mentores.ChatContextSummary
 import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
@@ -66,7 +67,8 @@ fun PerceptaNavHost(
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
 
-    val primeiraVezConcluida by UserPreferences.isPrimeiraVezConcluida(context).collectAsState(initial = false)
+    val primeiraVezConcluida by UserPreferences.isPrimeiraVezConcluida(context)
+        .collectAsStateWithLifecycle(initialValue = false)
 
     // ViewModel da ofensiva no nivel do app: Missoes registra, Ofensiva exibe, os dois usam o mesmo objeto.
     val ofensivaViewModel: OfensivaViewModel = viewModel()
@@ -82,10 +84,34 @@ fun PerceptaNavHost(
             navController = navController,
             startDestination = Rotas.SPLASH,
             modifier = Modifier.padding(innerPadding),
-            enterTransition = { fadeIn(animationSpec = tween(250)) + slideInHorizontally(animationSpec = tween(250), initialOffsetX = { 250 }) },
-            exitTransition = { fadeOut(animationSpec = tween(200)) },
-            popEnterTransition = { fadeIn(animationSpec = tween(250)) },
-            popExitTransition = { fadeOut(animationSpec = tween(200)) + slideOutHorizontally(animationSpec = tween(200), targetOffsetX = { 250 }) }
+            enterTransition = {
+                fadeIn(animationSpec = tween(180)) +
+                    slideInHorizontally(
+                        animationSpec = tween(180),
+                        initialOffsetX = { it / 16 }
+                    )
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(150)) +
+                    slideOutHorizontally(
+                        animationSpec = tween(150),
+                        targetOffsetX = { -it / 24 }
+                    )
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(180)) +
+                    slideInHorizontally(
+                        animationSpec = tween(180),
+                        initialOffsetX = { -it / 16 }
+                    )
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(150)) +
+                    slideOutHorizontally(
+                        animationSpec = tween(150),
+                        targetOffsetX = { it / 24 }
+                    )
+            }
         ) {
 
             composable(Rotas.SPLASH) {
@@ -135,7 +161,7 @@ fun PerceptaNavHost(
                 }
 
                 composable(Rotas.CAMERA) {
-                    com.exemplo.cameraxdemo.apresentacao.TelaCamera(
+                    TelaCamera(
                         onVoltar = { navController.popBackStack() },
                         onAvancar = { navController.navigate(Rotas.PROCESSAMENTO) }
                     )

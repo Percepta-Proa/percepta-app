@@ -16,8 +16,6 @@ import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ProcessamentoScreen(
@@ -25,7 +23,6 @@ fun ProcessamentoScreen(
     onConcluido: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
-        delay(1500.milliseconds)
         onConcluido()
     }
 

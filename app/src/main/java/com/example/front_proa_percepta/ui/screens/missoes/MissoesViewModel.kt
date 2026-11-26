@@ -1,15 +1,12 @@
 package com.example.front_proa_percepta.ui.screens.missoes
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.front_proa_percepta.data.model.Missao
 import com.example.front_proa_percepta.data.model.ResultadoAnalise
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 // Os 4 estados da tela: carregando, vazio, erro e sucesso (com a lista).
 sealed interface MissoesUiState {
@@ -30,16 +27,9 @@ class MissoesViewModel : ViewModel() {
     // Chamado ao chegar da tela de resultado. Se ja tem missoes, nao gera de novo.
     fun gerar(resultado: ResultadoAnalise?, forcar: Boolean = false) {
         if (!forcar && _uiState.value is MissoesUiState.Sucesso) return
-        _uiState.value = MissoesUiState.Carregando
-        viewModelScope.launch {
-            try {
-                val missoes = buscarMissoes(resultado)
-                _uiState.value =
-                    if (missoes.isEmpty()) MissoesUiState.Vazio else MissoesUiState.Sucesso(missoes)
-            } catch (e: Exception) {
-                _uiState.value = MissoesUiState.Erro("Não foi possível carregar suas missões.")
-            }
-        }
+        val missoes = buscarMissoes(resultado)
+        _uiState.value =
+            if (missoes.isEmpty()) MissoesUiState.Vazio else MissoesUiState.Sucesso(missoes)
     }
 
     // Marca a missao como concluida (e desmarca se tocar de novo).
@@ -55,11 +45,10 @@ class MissoesViewModel : ViewModel() {
         }
     }
 
-    // FAKE: simula a espera da rede e devolve 3 missoes fixas.
+    // FAKE: devolve 3 missoes fixas sem simular uma chamada de rede.
     @Suppress("UNUSED_PARAMETER")
-    private suspend fun buscarMissoes(resultado: ResultadoAnalise?): List<Missao> {
-        delay(800)
-        return listOf(
+    private fun buscarMissoes(resultado: ResultadoAnalise?): List<Missao> =
+        listOf(
             Missao(
                 id = "1",
                 titulo = "Dê espaço aos ombros",
@@ -79,5 +68,4 @@ class MissoesViewModel : ViewModel() {
                 orientacao = "Em uma conversa de hoje, sustente o olhar por alguns segundos antes de responder."
             )
         )
-    }
 }
