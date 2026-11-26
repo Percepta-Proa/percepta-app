@@ -83,6 +83,30 @@ class CameraViewModel(
         }
     }
 
+    fun capturarFoto(aoConcluir: (ByteArray) -> Unit) {
+        if (_estadoCamera.value.capturandoFoto) return
+        _estadoCamera.update { it.copy(capturandoFoto = true, mensagemErro = null) }
+
+        controladorCamera.capturarFoto { resultado ->
+
+            viewModelScope.launch {
+                resultado
+                    .onSuccess { bytes ->
+                        _estadoCamera.update { it.copy(capturandoFoto = false) }
+                        aoConcluir(bytes)
+                    }
+                    .onFailure {
+                        _estadoCamera.update {
+                            it.copy(
+                                capturandoFoto = false,
+                                mensagemErro = "Não foi possível tirar a foto. Tente de novo."
+                            )
+                        }
+                    }
+            }
+        }
+    }
+
     fun capturarAudioEVoz(duracaoMs: Long = 3000L, aoConcluir: ((MetricasVoz) -> Unit)? = null) {
         if (!_estadoCamera.value.temPermissaoAudio) {
             _estadoCamera.update { it.copy(mensagemErro = "Permissão de áudio não concedida.") }

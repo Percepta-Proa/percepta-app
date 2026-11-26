@@ -9,6 +9,7 @@ data class EstadoCamera(
     val luminanciaAtual: Double = 0.0,
     val metricasPoseAtuais: MetricasPose? = null,
     val metricasVozAtuais: MetricasVoz? = null,
+    val capturandoFoto: Boolean = false,
     val gravandoAudio: Boolean = false,
     val usandoCameraFrontal: Boolean = false,
     val mensagemErro: String? = null
