@@ -14,6 +14,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.PersonStanding
 import com.example.front_proa_percepta.data.model.NavBarItem
+import com.example.front_proa_percepta.ui.components.rememberLightSelectionHaptic
 import com.example.front_proa_percepta.ui.navigation.Rotas
 import com.example.front_proa_percepta.ui.theme.CardWhite
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
@@ -56,6 +57,7 @@ fun NavBar(
 ) {
     val backStackEntry = navController?.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.value?.destination?.route
+    val selectionHaptic = rememberLightSelectionHaptic()
 
     NavigationBar(
         containerColor = FundoRodape,
@@ -66,6 +68,9 @@ fun NavBar(
             NavigationBarItem(
                 selected = selected,
                 onClick = {
+                    if (!selected) {
+                        selectionHaptic()
+                    }
                     navController?.navigate(item.route) {
                         launchSingleTop = true
                         restoreState = true

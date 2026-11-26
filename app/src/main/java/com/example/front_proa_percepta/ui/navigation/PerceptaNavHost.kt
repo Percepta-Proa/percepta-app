@@ -42,7 +42,9 @@ import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
 import com.example.front_proa_percepta.ui.screens.mentores.MentorChatScreen
+import com.example.front_proa_percepta.ui.screens.mentores.ChatContextSummary
 import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
+import com.example.front_proa_percepta.ui.screens.mentores.PrepareContextScreen
 import com.example.front_proa_percepta.ui.screens.mentores.findMentorById
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
@@ -229,10 +231,33 @@ fun PerceptaNavHost(
                     MentoresScreen(
                         onBackClick = { navController.popBackStack() },
                         onRequestFeedbackClick = { mentor ->
-                            navController.navigate("${Rotas.MENTOR_CHAT}/${mentor.id}")
+                            navController.navigate("${Rotas.MENTOR_PREPARAR}/${mentor.id}")
                         },
                         onToggleTheme = onToggleTheme
                     )
+                }
+
+                composable(
+                    route = "${Rotas.MENTOR_PREPARAR}/{mentorId}",
+                    arguments = listOf(navArgument("mentorId") { type = NavType.StringType })
+                ) { entry ->
+                    val mentor = entry.arguments?.getString("mentorId")?.let(::findMentorById)
+                    if (mentor != null) {
+                        PrepareContextScreen(
+                            mentor = mentor,
+                            onBackClick = { navController.popBackStack() },
+                            onSendContextClick = { summary, question ->
+                                entry.savedStateHandle["mentor_initial_question"] = question
+                                entry.savedStateHandle["mentor_situation"] = summary.situation
+                                entry.savedStateHandle["mentor_communication_intent"] =
+                                    summary.communicationIntent
+                                entry.savedStateHandle["mentor_focus"] = summary.focusPoint
+                                navController.navigate("${Rotas.MENTOR_CHAT}/${mentor.id}")
+                            }
+                        )
+                    } else {
+                        Text("Mentor não encontrado", color = Color(0xFF334155))
+                    }
                 }
 
                 composable(
@@ -241,9 +266,21 @@ fun PerceptaNavHost(
                 ) { entry ->
                     val mentor = entry.arguments?.getString("mentorId")?.let(::findMentorById)
                     if (mentor != null) {
+                        val contextEntry = navController.previousBackStackEntry
                         MentorChatScreen(
                             mentor = mentor,
-                            onBackClick = { navController.popBackStack() }
+                            onBackClick = { navController.popBackStack() },
+                            initialQuestion = contextEntry?.savedStateHandle?.get("mentor_initial_question"),
+                            contextSummary = ChatContextSummary(
+                                modalityLabel = "Contexto escrito",
+                                situationTag = contextEntry?.savedStateHandle?.get("mentor_situation")
+                                    ?: "Entrevista de estágio",
+                                communicationIntentTag = contextEntry?.savedStateHandle
+                                    ?.get("mentor_communication_intent")
+                                    ?: "Explicar minhas experiências com clareza",
+                                focusTag = contextEntry?.savedStateHandle?.get("mentor_focus")
+                                    ?: "Organizar minhas ideias"
+                            )
                         )
                     } else {
                         Box(
