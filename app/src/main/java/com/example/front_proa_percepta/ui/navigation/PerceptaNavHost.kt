@@ -34,6 +34,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.front_proa_percepta.data.local.UserPreferences
+import com.example.front_proa_percepta.ui.screens.camera.TelaCamera
 import com.example.front_proa_percepta.ui.components.NavBar
 import com.example.front_proa_percepta.ui.screens.PlanosScreen.PlanosScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
@@ -41,7 +42,6 @@ import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
-import com.example.front_proa_percepta.ui.screens.camera.TelaCamera
 import com.example.front_proa_percepta.ui.screens.mentores.MentorChatScreen
 import com.example.front_proa_percepta.ui.screens.mentores.ChatContextSummary
 import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
@@ -70,7 +70,6 @@ fun PerceptaNavHost(
     val primeiraVezConcluida by UserPreferences.isPrimeiraVezConcluida(context)
         .collectAsStateWithLifecycle(initialValue = false)
 
-    // ViewModel da ofensiva no nivel do app: Missoes registra, Ofensiva exibe, os dois usam o mesmo objeto.
     val ofensivaViewModel: OfensivaViewModel = viewModel()
 
     Scaffold(
@@ -137,7 +136,7 @@ fun PerceptaNavHost(
                             coroutineScope.launch {
                                 UserPreferences.setPrimeiraVezConcluida(context, true)
                             }
-                            navController.navigate(Rotas.PREPARACAO_PASSO2)
+                            navController.navigate(Rotas.CAMERA)
                         },
                         onIrParaInicio = {
                             coroutineScope.launch {
@@ -152,29 +151,18 @@ fun PerceptaNavHost(
                     )
                 }
 
-                composable(Rotas.PREPARACAO_PASSO2) { entry ->
-                    PreparacaoFotoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
-                        onEnviar = { navController.navigate(Rotas.CAMERA) },
-                        onVoltar = { navController.popBackStack() }
-                    )
-                }
-
-                composable(Rotas.CAMERA) {
+                composable(Rotas.CAMERA) { entry ->
+                    val flow = fluxoDaAnalise(entry, navController)
                     TelaCamera(
+                        flow = flow,
                         onVoltar = { navController.popBackStack() },
-                        onAvancar = { navController.navigate(Rotas.PROCESSAMENTO) }
-                    )
-                }
-
-                composable(Rotas.PROCESSAMENTO) { entry ->
-                    ProcessamentoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
-                        onConcluido = {
+                        onAvancar = { resultado ->
+                            flow.guardarResultado(resultado)
+                            flow.descartarFoto()
                             navController.navigate(Rotas.RESULTADO) {
                                 popUpTo(Rotas.PREPARACAO_PASSO1)
                             }
-                        },
+                        }
                     )
                 }
 
@@ -331,7 +319,6 @@ fun PerceptaNavHost(
     }
 }
 
-// Pega o ViewModel que pertence ao grupo "analise" (e nao a tela atual).
 @Composable
 private fun fluxoDaAnalise(
     entry: NavBackStackEntry,

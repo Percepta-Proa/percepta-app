@@ -15,7 +15,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -23,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.front_proa_percepta.data.model.AlternativaInvestimento
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardWhite
@@ -35,28 +35,8 @@ import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 data class Ajuste(
     val id: Int,
-    val titulo: String,
-    val descricao: String,
-    val categoria: String,
-    val duracao: String
-)
-
-val ajustes = listOf(
-    Ajuste(
-        1, "Dê espaço aos ombros",
-        "Solte o ar e deixe os ombros descerem, sem forçar.",
-        "Postura", "1 min"
-    ),
-    Ajuste(
-        2, "Abra um pouco a postura",
-        "Apoie os pés e deixe os braços confortáveis ao lado do corpo.",
-        "Postura", "1 min"
-    ),
-    Ajuste(
-        3, "Traga um detalhe seu",
-        "Dobre as mangas ou escolha um acessório de que você gosta.",
-        "Roupa", "1 min"
-    )
+    val texto: String,
+    val categoria: String
 )
 
 @Composable
@@ -65,7 +45,18 @@ fun PlanoDeAjusteScreen(
     onVerEvolucao: () -> Unit = {},
     onVoltar: () -> Unit
 ) {
-    val experimentados: SnapshotStateList<Int> = remember { mutableStateListOf(1) }
+    val resultado by flow.resultado.collectAsState()
+
+    val ajustes = remember(resultado) {
+        val sugeridos = resultado?.ajustesSugeridos
+        buildList {
+            sugeridos?.postura.orEmpty().forEach { add(Ajuste(size + 1, it, "Postura")) }
+            sugeridos?.roupa.orEmpty().forEach { add(Ajuste(size + 1, it, "Roupa")) }
+        }
+    }
+    val investimento = resultado?.investimento
+
+    val experimentados: SnapshotStateList<Int> = remember { mutableStateListOf() }
 
     Box(
         modifier = Modifier
@@ -74,7 +65,6 @@ fun PlanoDeAjusteScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
 
-            // Conteúdo rolável
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -115,7 +105,6 @@ fun PlanoDeAjusteScreen(
 
                 Spacer(Modifier.height(10.dp))
 
-                // Card com as opções
                 Card(
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = CardWhite),
@@ -145,7 +134,6 @@ fun PlanoDeAjusteScreen(
 
                 Spacer(Modifier.height(20.dp))
 
-                // Contador + "No seu tempo"
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -166,7 +154,7 @@ fun PlanoDeAjusteScreen(
                 Spacer(Modifier.height(8.dp))
 
                 LinearProgressIndicator(
-                    progress = { experimentados.size / ajustes.size.toFloat() },
+                    progress = { experimentados.size / (ajustes.size.takeIf { it > 0 } ?: 1).toFloat() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
@@ -175,10 +163,28 @@ fun PlanoDeAjusteScreen(
                     trackColor = BordaPercepta
                 )
 
+                if (investimento?.semCusto != null || investimento?.baixoCusto != null) {
+                    Spacer(Modifier.height(28.dp))
+
+                    Text(
+                        text = "SE QUISER INVESTIR UM POUCO",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.5.sp,
+                        color = CorSubTitulo
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        InvestimentoCard("Sem custo", investimento?.semCusto)
+                        InvestimentoCard("Baixo custo", investimento?.baixoCusto)
+                    }
+                }
+
                 Spacer(Modifier.height(24.dp))
             }
 
-            // Rodapé fixo adaptado ao tema
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -218,7 +224,6 @@ private fun TopBar(onVoltar: () -> Unit) {
             .padding(top = 12.dp)
             .height(48.dp)
     ) {
-        // Botão voltar
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -256,7 +261,6 @@ private fun AjusteItem(
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.Top
     ) {
-        // Círculo de seleção
         Box(
             modifier = Modifier
                 .size(32.dp)
@@ -278,22 +282,15 @@ private fun AjusteItem(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = ajuste.titulo,
+                text = ajuste.texto,
                 fontSize = 16.sp,
+                lineHeight = 22.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = CorTitulo
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = ajuste.descricao,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                color = CorSubTitulo
-            )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = if (marcado) "${ajuste.categoria} · Experimentado"
-                else "${ajuste.categoria} · ${ajuste.duracao}",
+                text = if (marcado) "${ajuste.categoria} · Experimentado" else ajuste.categoria,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = if (marcado) VerdePercepta else CorSubTitulo
@@ -302,11 +299,50 @@ private fun AjusteItem(
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun InvestimentoCard(titulo: String, alternativa: AlternativaInvestimento?) {
+    val texto = alternativa?.descricao?.takeIf { it.isNotBlank() } ?: return
+    val prioridade = alternativa?.prioridade?.takeIf { it.isNotBlank() }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = CardWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = titulo,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = VerdePercepta
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = texto,
+                fontSize = 15.sp,
+                lineHeight = 21.sp,
+                color = CorTitulo
+            )
+            if (prioridade != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Prioridade: $prioridade",
+                    fontSize = 13.sp,
+                    color = CorSubTitulo
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun SeusAjustesPreview() {
-    PlanoDeAjusteScreen(
-        flow = viewModel(),
-        onVoltar = {}
-    )
+    MaterialTheme {
+        PlanoDeAjusteScreen(
+            flow = viewModel(),
+            onVoltar = {}
+        )
+    }
 }

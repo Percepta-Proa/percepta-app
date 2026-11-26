@@ -60,15 +60,18 @@ fun PreparacaoContextoObjetivoScreen(
 ) {
     val estado by preparacaoViewModel.uiState.collectAsStateWithLifecycle()
     val contextoState by preparacaoViewModel.contextoState.collectAsStateWithLifecycle()
+    val objetivoState by preparacaoViewModel.objetivoState.collectAsStateWithLifecycle()
     val selectionHaptic = rememberSelectionHaptic()
 
-    // Exatamente 3 opções conforme o layout original
-    val opcoesImagem = remember {
-        listOf("Confiança", "Profissionalismo", "Criatividade")
+    val listaObjetivos = when (val o = objetivoState) {
+        is ObjetivoUiState.Sucesso -> o.objetivos
+        else -> emptyList()
     }
 
-    val contextos = when (val c = contextoState) {
-        is ContextoUiState.Sucesso -> c.contextos.map { it.nome }
+    val opcoesImagem = listaObjetivos.map { it.nome }
+
+    val listaContextos = when (val c = contextoState) {
+        is ContextoUiState.Sucesso -> c.contextos
         else -> emptyList()
     }
 
@@ -114,7 +117,6 @@ fun PreparacaoContextoObjetivoScreen(
             ThemeToggleButton(onToggleTheme = onToggleTheme)
         }
 
-        // Conteúdo principal
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -140,7 +142,6 @@ fun PreparacaoContextoObjetivoScreen(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            // Título e contador das opções
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -161,7 +162,6 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            // As 3 opções exibidas de forma clara
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -193,7 +193,6 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorSubTitulo
             )
 
-            // Cartão de contexto
             Box {
                 Surface(
                     modifier = Modifier
@@ -273,20 +272,20 @@ fun PreparacaoContextoObjetivoScreen(
                     onDismissRequest = { menuContextoAberto = false },
                     modifier = Modifier.background(CardWhite)
                 ) {
-                    contextos.forEach { contexto ->
+                    listaContextos.forEach { contextoObj ->
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = contexto,
+                                    text = contextoObj.nome,
                                     color = CorTitulo,
                                     fontWeight = FontWeight.Medium
                                 )
                             },
                             onClick = {
-                                if (contexto != estado.contextoSelecionado) {
+                                if (contextoObj.nome != estado.contextoSelecionado) {
                                     selectionHaptic()
                                 }
-                                preparacaoViewModel.selecionarContexto(contexto)
+                                preparacaoViewModel.selecionarContexto(contextoObj.nome, contextoObj.id)
                                 menuContextoAberto = false
                             }
                         )
@@ -302,7 +301,6 @@ fun PreparacaoContextoObjetivoScreen(
             )
         }
 
-        // Rodapé com o fluxo normal ("Continuar" leva para a foto/câmera) e opção de ir para o início
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -311,8 +309,20 @@ fun PreparacaoContextoObjetivoScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
-                onClick = onNext,
-                enabled = estado.podeContinuar,
+                onClick = {
+                    val objetivoId = listaObjetivos
+                        .firstOrNull { it.nome == estado.imagensSelecionadas.firstOrNull() }?.id
+                    flow.atualizarFormulario(
+                        flow.formulario.value.copy(
+                            objetivoId = objetivoId,
+                            contextoId = estado.contextoSelecionadoId
+                        )
+                    )
+                    onNext()
+                },
+                enabled = estado.podeContinuar
+                        && listaObjetivos.isNotEmpty()
+                        && estado.contextoSelecionadoId != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

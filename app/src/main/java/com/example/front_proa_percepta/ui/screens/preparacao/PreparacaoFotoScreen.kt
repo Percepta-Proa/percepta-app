@@ -27,12 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.CardWhite
@@ -40,9 +40,9 @@ import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
-import com.exemplo.cameraxdemo.apresentacao.CameraViewModel
-import com.exemplo.cameraxdemo.apresentacao.PermissaoDialog
-import com.exemplo.cameraxdemo.apresentacao.PreviewCamera
+import com.example.front_proa_percepta.ui.screens.camera.CameraViewModel
+import com.example.front_proa_percepta.ui.screens.camera.PermissaoDialog
+import com.example.front_proa_percepta.ui.screens.camera.PreviewCamera
 
 @Composable
 fun PreparacaoFotoScreen(
@@ -53,6 +53,8 @@ fun PreparacaoFotoScreen(
 ) {
     val contexto = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    val estadoCamera by cameraViewModel.estadoCamera.collectAsState()
 
     var temPermissoes by remember {
         mutableStateOf(
@@ -102,10 +104,8 @@ fun PreparacaoFotoScreen(
             .statusBarsPadding()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Cabeçalho adaptado ao tema
             CabecalhoScan(onVoltar = onVoltar)
 
-            // Câmera ao vivo com Guia de Silhueta Leve
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,7 +120,6 @@ fun PreparacaoFotoScreen(
                         }
                     )
 
-                    // Overlay de Silhueta / Guia de Enquadramento em Canvas
                     GuiaSilhuetaOverlay(modifier = Modifier.fillMaxSize())
                 } else {
                     Box(
@@ -138,11 +137,19 @@ fun PreparacaoFotoScreen(
                 }
             }
 
-            // Rodapé com botão principal fixo adaptado ao tema
-            RodapeScan(onEnviar = onEnviar)
+            RodapeScan(
+                habilitado = temPermissoes && !estadoCamera.capturandoFoto,
+                capturando = estadoCamera.capturandoFoto,
+                erro = estadoCamera.mensagemErro,
+                onCapturar = {
+                    cameraViewModel.capturarFoto { bytes ->
+                        flow.guardarFoto(bytes)
+                        onEnviar()
+                    }
+                }
+            )
         }
 
-        // Pop-up de permissão moderno
         AnimatedVisibility(
             visible = mostrarDialogPermissao && !temPermissoes,
             enter = fadeIn(),
@@ -210,7 +217,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
         val strokeWidth = 2.dp.toPx()
         val corGuia = Color.White.copy(alpha = 0.65f)
 
-        // Moldura arredondada principal
         drawRoundRect(
             color = corGuia,
             topLeft = Offset(w * 0.08f, h * 0.06f),
@@ -219,7 +225,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth)
         )
 
-        // Silhueta da Cabeça
         val centroCabeca = Offset(w * 0.5f, h * 0.32f)
         val raioX = w * 0.20f
         val raioY = h * 0.14f
@@ -230,7 +235,6 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
             style = Stroke(width = strokeWidth)
         )
 
-        // Silhueta dos Ombros
         val caminhoOmbros = Path().apply {
             moveTo(w * 0.18f, h * 0.70f)
             cubicTo(
@@ -248,7 +252,12 @@ private fun GuiaSilhuetaOverlay(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RodapeScan(onEnviar: () -> Unit) {
+private fun RodapeScan(
+    habilitado: Boolean,
+    capturando: Boolean,
+    erro: String?,
+    onCapturar: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -257,7 +266,8 @@ private fun RodapeScan(onEnviar: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Button(
-            onClick = onEnviar,
+            onClick = onCapturar,
+            enabled = habilitado,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
@@ -265,7 +275,7 @@ private fun RodapeScan(onEnviar: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = VerdePercepta)
         ) {
             Text(
-                text = "Analisar meu momento",
+                text = if (capturando) "Capturando..." else "Analisar meu momento",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = CardWhite
@@ -275,9 +285,9 @@ private fun RodapeScan(onEnviar: () -> Unit) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Enquadre seu rosto e postura na marcação.",
+            text = erro ?: "Enquadre seu rosto e postura na marcação.",
             fontSize = 12.sp,
-            color = CorSubTitulo
+            color = if (erro != null) MaterialTheme.colorScheme.error else CorSubTitulo
         )
     }
 }

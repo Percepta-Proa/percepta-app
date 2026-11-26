@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dominio
+package com.example.front_proa_percepta.domain
 
 import kotlin.math.abs
 

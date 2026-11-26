@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
 import android.app.Application
 import android.os.SystemClock
@@ -6,16 +6,20 @@ import androidx.camera.core.Preview
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewModelScope
-import com.exemplo.cameraxdemo.dados.CapturadorVoz
-import com.exemplo.cameraxdemo.dados.ClienteAnaliseApi
-import com.exemplo.cameraxdemo.dados.ControladorCamera
-import com.exemplo.cameraxdemo.dados.DtoPose
-import com.exemplo.cameraxdemo.dados.DtoVoz
-import com.exemplo.cameraxdemo.dados.ProcessadorQuadroCompleto
-import com.exemplo.cameraxdemo.dados.RequisicaoAnalise
-import com.exemplo.cameraxdemo.dominio.MetricasPose
-import com.exemplo.cameraxdemo.dominio.MetricasVoz
-import com.exemplo.cameraxdemo.dominio.ModoAnalise
+import com.example.front_proa_percepta.data.camera.CapturadorVoz
+import com.example.front_proa_percepta.data.camera.ControladorCamera
+import com.example.front_proa_percepta.data.camera.ProcessadorQuadroCompleto
+import com.example.front_proa_percepta.data.remote.ClienteAnaliseApi
+import com.example.front_proa_percepta.data.remote.DtoPose
+import com.example.front_proa_percepta.data.remote.DtoVoz
+import com.example.front_proa_percepta.data.remote.RequisicaoAnalise
+import com.example.front_proa_percepta.domain.MetricasPose
+import com.example.front_proa_percepta.domain.MetricasVoz
+import com.example.front_proa_percepta.domain.ModoAnalise
+import android.util.Base64
+import com.example.front_proa_percepta.data.remote.ResultadoRede
+import com.example.front_proa_percepta.data.repository.RepositoryAnalise
+import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +34,11 @@ class CameraViewModel(
     private val processadorQuadro = ProcessadorQuadroCompleto()
     private val capturadorVoz = CapturadorVoz()
     private val clienteApi = ClienteAnaliseApi()
+    private val repositoryAnalise = RepositoryAnalise()
+
+    private var objetivoId: String? = null
+    private var contextoId: String? = null
+    private var analiseFlow: AnaliseFlowViewModel? = null
 
     private val _estadoCamera = MutableStateFlow(EstadoCamera())
     val estadoCamera: StateFlow<EstadoCamera> = _estadoCamera.asStateFlow()
@@ -40,6 +49,12 @@ class CameraViewModel(
     private var ultimoLifecycleOwner: LifecycleOwner? = null
     private var ultimoSurfaceProvider: Preview.SurfaceProvider? = null
     private var ultimaAtualizacaoVisualMs = 0L
+
+    fun configurarFormulario(objId: String?, ctxId: String?, flow: AnaliseFlowViewModel?) {
+        this.objetivoId = objId
+        this.contextoId = ctxId
+        this.analiseFlow = flow
+    }
 
     fun atualizarPermissaoCamera(concedida: Boolean) {
         _estadoCamera.update { it.copy(temPermissaoCamera = concedida) }
@@ -89,7 +104,31 @@ class CameraViewModel(
         }
     }
 
-    fun capturarAudioEVoz(duracaoMs: Long = 3000L, aoConcluir: ((MetricasVoz) -> Unit)? = null) {
+    fun capturarFoto(aoConcluir: (ByteArray) -> Unit) {
+        if (_estadoCamera.value.capturandoFoto) return
+        _estadoCamera.update { it.copy(capturandoFoto = true, mensagemErro = null) }
+
+        controladorCamera.capturarFoto { resultado ->
+
+            viewModelScope.launch {
+                resultado
+                    .onSuccess { bytes ->
+                        _estadoCamera.update { it.copy(capturandoFoto = false) }
+                        aoConcluir(bytes)
+                    }
+                    .onFailure {
+                        _estadoCamera.update {
+                            it.copy(
+                                capturandoFoto = false,
+                                mensagemErro = "Não foi possível tirar a foto. Tente de novo."
+                            )
+                        }
+                    }
+            }
+        }
+    }
+
+    fun capturarAudioEVoz(duracaoMs: Long = 3000L) {
         if (!_estadoCamera.value.temPermissaoAudio) {
             _estadoCamera.update { it.copy(mensagemErro = "Permissão de áudio não concedida.") }
             return
@@ -103,31 +142,36 @@ class CameraViewModel(
                     metricasVozAtuais = metricasVoz
                 )
             }
-            aoConcluir?.invoke(metricasVoz)
+            executarAnalise(ModoAnalise.SOMENTE_VOZ)
         }
     }
 
     fun executarAnalise(modo: ModoAnalise) {
         viewModelScope.launch {
+            val objId = objetivoId ?: "6af076f75d16bd962a6ce70c"
+            val ctxId = contextoId ?: "6af076f75d16bd962a6ce70c"
+
             _estadoAnalise.value = EstadoAnalise.Processando
 
-            val cameraAtual = _estadoCamera.value
-            val dtoPose = cameraAtual.metricasPoseAtuais?.paraDto()
-            val dtoVoz = cameraAtual.metricasVozAtuais?.paraDto()
+            controladorCamera.capturarFoto { resultadoFoto ->
+                viewModelScope.launch {
+                    val bytesFoto = resultadoFoto.getOrNull()
+                    if (bytesFoto == null) {
+                        _estadoAnalise.value = EstadoAnalise.Erro("Não foi possível capturar a foto. Tente novamente.")
+                        return@launch
+                    }
 
-            val requisicao = RequisicaoAnalise(
-                modo = modo.name.lowercase(),
-                imagemBase64 = null,
-                metricasPose = dtoPose,
-                metricasVoz = dtoVoz,
-                luminanciaMedia = cameraAtual.luminanciaAtual
-            )
+                    analiseFlow?.guardarFoto(bytesFoto)
 
-            val resultado = clienteApi.enviarAnalise(requisicao)
-            if (resultado.status.startsWith("erro")) {
-                _estadoAnalise.value = EstadoAnalise.Erro(resultado.recomendacao)
-            } else {
-                _estadoAnalise.value = EstadoAnalise.Sucesso(resultado)
+                    when (val resultadoRede = repositoryAnalise.analisar(bytesFoto, objId, ctxId, null)) {
+                        is ResultadoRede.Falha -> {
+                            _estadoAnalise.value = EstadoAnalise.Erro(resultadoRede.erro.mensagem)
+                        }
+                        is ResultadoRede.Sucesso -> {
+                            _estadoAnalise.value = EstadoAnalise.Sucesso(resultadoRede.dado)
+                        }
+                    }
+                }
             }
         }
     }

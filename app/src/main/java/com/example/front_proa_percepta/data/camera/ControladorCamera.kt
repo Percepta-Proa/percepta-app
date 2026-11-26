@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.camera
 
 import android.content.Context
 import android.util.Log
@@ -8,14 +8,22 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
-import com.exemplo.cameraxdemo.dominio.ProcessadorQuadro
+import com.example.front_proa_percepta.domain.ProcessadorQuadro
+import com.example.front_proa_percepta.domain.ResultadoQuadro
 import java.util.concurrent.Executors
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 
 class ControladorCamera(
     private val contexto: Context
 ) {
 
     private val executorCamera = Executors.newSingleThreadExecutor()
+
+    // Volatile permite que a variavel seja vista em todas as threads
+    @Volatile
+    private var capturaImagem: ImageCapture? = null
 
     init {
         try {
@@ -31,7 +39,7 @@ class ControladorCamera(
         surfaceProvider: Preview.SurfaceProvider,
         processadorQuadro: ProcessadorQuadro,
         usarFrontal: Boolean = false,
-        aoAtualizarResultado: (com.exemplo.cameraxdemo.dominio.ResultadoQuadro) -> Unit,
+        aoAtualizarResultado: (ResultadoQuadro) -> Unit,
         aoFalhar: (Throwable) -> Unit
     ) {
         Log.d("CameraX", "Iniciando vincularCamera... Solicitando ProcessCameraProvider (usarFrontal=$usarFrontal)")
@@ -63,20 +71,63 @@ class ControladorCamera(
 
                 analiseImagem.setAnalyzer(executorCamera, analisador)
 
+                val captura = ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .build()
+
+                capturaImagem = null
                 provedorCamera.unbindAll()
                 provedorCamera.bindToLifecycle(
                     lifecycleOwner,
                     seletorCamera,
                     preview,
-                    analiseImagem
+                    analiseImagem,
+                    captura
                 )
+                capturaImagem = captura
                 Log.d("CameraX", "Bind efetuado com sucesso (Preview + ImageAnalysis vinculados ao LifecycleOwner)")
 
             } catch (e: Exception) {
                 Log.e("CameraX", "Erro ao vincular câmera: ${e.localizedMessage}", e)
+                capturaImagem = null
                 aoFalhar(e)
             }
         }, ContextCompat.getMainExecutor(contexto))
+    }
+
+    fun capturarFoto(aoConcluir: (Result<ByteArray>) -> Unit) {
+        val captura = capturaImagem
+        if (captura == null) {
+            aoConcluir(Result.failure(IllegalStateException("A câmera ainda não está pronta")))
+            return
+        }
+
+        try {
+            captura.takePicture(
+                executorCamera,
+                object : ImageCapture.OnImageCapturedCallback() {
+                    override fun onCaptureSuccess(imagem: ImageProxy) {
+                        val resultado = try {
+                            Result.success(CodificadorImagem.jpegReduzido(imagem))
+                        } catch (e: Exception) {
+                            Log.e("CameraX", "Erro ao preparar a foto: ${e.localizedMessage}", e)
+                            Result.failure(e)
+                        } finally {
+                            imagem.close()
+                        }
+                        aoConcluir(resultado)
+                    }
+
+                    override fun onError(exception: ImageCaptureException) {
+                        Log.e("CameraX", "Erro ao capturar a foto: ${exception.localizedMessage}", exception)
+                        aoConcluir(Result.failure(exception))
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            Log.e("CameraX", "Erro ao iniciar a captura: ${e.localizedMessage}", e)
+            aoConcluir(Result.failure(e))
+        }
     }
 
     private fun selecionarCameraRobustamente(
@@ -109,6 +160,7 @@ class ControladorCamera(
     }
 
     fun desvincularCamera() {
+        capturaImagem = null
         try {
             val provedorFuturo = ProcessCameraProvider.getInstance(contexto)
             if (provedorFuturo.isDone) {

@@ -1,6 +1,6 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
-import com.exemplo.cameraxdemo.dominio.ResultadoAnalise
+import com.example.front_proa_percepta.data.model.ResultadoAnalise
 
 sealed interface EstadoAnalise {
     object Ocioso : EstadoAnalise

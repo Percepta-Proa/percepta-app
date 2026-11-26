@@ -1,4 +1,4 @@
-package com.exemplo.cameraxdemo.apresentacao
+package com.example.front_proa_percepta.ui.screens.camera
 
 import android.util.Log
 import androidx.camera.core.Preview
@@ -22,7 +22,7 @@ import androidx.lifecycle.LifecycleOwner
 fun PreviewCamera(
     modifier: Modifier = Modifier,
     lifecycleOwner: LifecycleOwner,
-    onSurfaceProviderPronto: (LifecycleOwner, androidx.camera.core.Preview.SurfaceProvider) -> Unit
+    onSurfaceProviderPronto: (LifecycleOwner, Preview.SurfaceProvider) -> Unit
 ) {
     var cameraVisivel by remember { mutableStateOf(false) }
     val ultimoSurfaceVinculado = remember(lifecycleOwner) {

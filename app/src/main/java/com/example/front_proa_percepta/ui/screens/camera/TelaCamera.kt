@@ -1,6 +1,7 @@
 package com.example.front_proa_percepta.ui.screens.camera
 
 import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
@@ -17,10 +18,13 @@ import androidx.compose.material.icons.filled.Cameraswitch
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,8 +32,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.front_proa_percepta.data.model.ResultadoAnalise
+import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardBackground
 import com.example.front_proa_percepta.ui.theme.CardWhite
@@ -37,23 +44,24 @@ import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
-import com.exemplo.cameraxdemo.apresentacao.CameraViewModel
-import com.exemplo.cameraxdemo.apresentacao.EstadoAnalise
-import com.exemplo.cameraxdemo.apresentacao.PainelAcoes
-import com.exemplo.cameraxdemo.apresentacao.PermissaoDialog
-import com.exemplo.cameraxdemo.apresentacao.PreviewCamera
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaCamera(
+    flow: AnaliseFlowViewModel,
     viewModel: CameraViewModel = viewModel(),
     onVoltar: (() -> Unit)? = null,
-    onAvancar: (() -> Unit)? = null
+    onAvancar: ((ResultadoAnalise) -> Unit)? = null
 ) {
     val estadoCamera by viewModel.estadoCamera.collectAsStateWithLifecycle()
     val estadoAnalise by viewModel.estadoAnalise.collectAsStateWithLifecycle()
+    val formulario by flow.formulario.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val contexto = androidx.compose.ui.platform.LocalContext.current
+    val contexto = LocalContext.current
+
+    LaunchedEffect(formulario) {
+        viewModel.configurarFormulario(formulario.objetivoId, formulario.contextoId, flow)
+    }
 
     val lancadorPermissoes = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -62,9 +70,9 @@ fun TelaCamera(
         viewModel.atualizarPermissaoAudio(permissoes[Manifest.permission.RECORD_AUDIO] == true)
     }
 
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        val temCamera = androidx.core.content.ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val temAudio = androidx.core.content.ContextCompat.checkSelfPermission(contexto, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    LaunchedEffect(Unit) {
+        val temCamera = ContextCompat.checkSelfPermission(contexto, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val temAudio = ContextCompat.checkSelfPermission(contexto, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         viewModel.atualizarPermissaoCamera(temCamera)
         viewModel.atualizarPermissaoAudio(temAudio)
         if (!temCamera || !temAudio) {
@@ -207,7 +215,7 @@ fun TelaCamera(
                     }
                 }
 
-                // Painel de Modos Simétricos 2x2
+                // Painel de Modos / Botão de Câmera
                 PainelAcoes(
                     aoExecutarAnalise = { modo -> viewModel.executarAnalise(modo) },
                     aoCapturarVoz = { viewModel.capturarAudioEVoz() },
@@ -279,17 +287,20 @@ fun TelaCamera(
                             Spacer(modifier = Modifier.height(10.dp))
 
                             Text(
-                                text = analiseSucesso.resultado.resumo.ifEmpty { "Análise concluída com sucesso!" },
+                                text = analiseSucesso.resultado.interpretacaoContextual ?: "Análise concluída com sucesso!",
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
                                 color = CorTitulo,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
                             )
 
-                            if (analiseSucesso.resultado.recomendacao.isNotEmpty()) {
+                            val pontoForte = analiseSucesso.resultado.pontosFortes?.firstOrNull()
+                            if (!pontoForte.isNullOrEmpty()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = analiseSucesso.resultado.recomendacao,
+                                    text = pontoForte,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,
                                     color = CorSubTitulo,
@@ -323,8 +334,9 @@ fun TelaCamera(
 
                                 Button(
                                     onClick = {
+                                        val resultado = analiseSucesso.resultado
                                         viewModel.limparEstadoAnalise()
-                                        onAvancar?.invoke()
+                                        onAvancar?.invoke(resultado)
                                     },
                                     modifier = Modifier
                                         .weight(1f)

@@ -1,8 +1,10 @@
-package com.exemplo.cameraxdemo.dados
+package com.example.front_proa_percepta.data.remote
 
 import android.util.Log
 import com.example.front_proa_percepta.BuildConfig
-import com.exemplo.cameraxdemo.dominio.ResultadoAnalise
+import com.example.front_proa_percepta.domain.MetricasPose
+import com.example.front_proa_percepta.domain.MetricasVoz
+import com.example.front_proa_percepta.domain.ResultadoAnalise
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -80,7 +82,7 @@ class ClienteAnaliseApi(
 
             val poseDto = requisicao.metricasPose
             val metricasPoseDomain = poseDto?.let {
-                com.exemplo.cameraxdemo.dominio.MetricasPose(
+                MetricasPose(
                     posturaClassificacao = it.classificacao,
                     inclinacaoOmbrosGraus = it.inclinacaoOmbrosGraus,
                     inclinacaoCabecaGraus = it.inclinacaoCabecaGraus,
@@ -104,7 +106,7 @@ class ClienteAnaliseApi(
 
             val vozDto = requisicao.metricasVoz
             val metricasVozDomain = vozDto?.let {
-                com.exemplo.cameraxdemo.dominio.MetricasVoz(
+                MetricasVoz(
                     volumeMedioDb = it.volumeMedioDb,
                     volumePicoDb = it.volumePicoDb,
                     taxaSilencio = it.taxaSilencio,
