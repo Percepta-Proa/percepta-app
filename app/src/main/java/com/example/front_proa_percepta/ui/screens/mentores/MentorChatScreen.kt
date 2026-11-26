@@ -102,13 +102,15 @@ sealed interface ChatTimelineItem {
 data class ChatContextSummary(
     val modalityLabel: String = "Voz e vídeo",
     val situationTag: String = "Entrevista online",
-    val focusTag: String = "Ritmo e postura na câmera"
+    val focusTag: String = "Ritmo e postura na câmera",
+    val communicationIntentTag: String = "Explicar minhas experiências com clareza"
 )
 
 @Composable
 fun MentorChatScreen(
     mentor: Mentor,
     contextSummary: ChatContextSummary = ChatContextSummary(),
+    initialQuestion: String? = null,
     onBackClick: () -> Unit = {},
     onMissionsAdded: (List<String>) -> Unit = {}
 ) {
@@ -118,12 +120,17 @@ fun MentorChatScreen(
         mutableStateListOf<ChatTimelineItem>(
             ChatTimelineItem.TextMessage(
                 id = "msg_1",
-                text = "Oi, ${mentor.name.substringBefore(" ")}! Quero praticar minha fala e postura na câmera para uma entrevista online.",
+                text = initialQuestion
+                    ?: "Oi, ${mentor.name.substringBefore(" ")}! Quero praticar minha fala e postura na câmera para uma entrevista online.",
                 isFromUser = true
             ),
             ChatTimelineItem.TextMessage(
                 id = "msg_2",
-                text = "Oi! Vamos entrar em chamada de voz e vídeo para testar sua abertura na prática.",
+                text = if (initialQuestion != null) {
+                    "Obrigado por compartilhar seu contexto. Vamos trabalhar nisso juntos."
+                } else {
+                    "Oi! Vamos entrar em chamada de voz e vídeo para testar sua abertura na prática."
+                },
                 isFromUser = false
             ),
             ChatTimelineItem.CompletedCallCard(
@@ -378,6 +385,7 @@ private fun SentContextCard(summary: ChatContextSummary) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ContextTagPill(text = summary.situationTag)
+                ContextTagPill(text = summary.communicationIntentTag)
                 ContextTagPill(text = summary.focusTag)
             }
         }

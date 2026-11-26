@@ -40,20 +40,20 @@ fun SplashScreen(
             launch {
                 rotacaoAnim.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 1400, easing = FastOutSlowInEasing)
+                    animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
                 )
             }
             launch {
                 escalaAnim.animateTo(
                     targetValue = 1.08f,
-                    animationSpec = tween(durationMillis = 1100, easing = FastOutSlowInEasing)
+                    animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing)
                 )
                 escalaAnim.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
+                    animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)
                 )
             }
-            delay(1400)
+            delay(800)
 
             olhoEscalaYAnim.animateTo(
                 targetValue = 0.05f,

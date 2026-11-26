@@ -36,6 +36,7 @@ import com.composables.icons.lucide.Briefcase
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.PersonStanding
+import com.composables.icons.lucide.Speech
 import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.Trophy
 import com.example.front_proa_percepta.R
@@ -59,7 +60,7 @@ enum class MentorCategory(
     TODOS("Todos", Lucide.Sparkles),
     APRESENTACAO("Apresentação\npessoal", Lucide.PersonStanding),
     PITCH("Pitch", Lucide.Briefcase),
-    COMUNICACAO("Comunicação\ne oratória", null)
+    COMUNICACAO("Comunicação\ne oratória", Lucide.Speech)
 }
 
 data class Mentor(
@@ -101,11 +102,12 @@ private val mockMentorSections = listOf(
                     "Preparar respostas para entrevistas",
                     "Destacar seus pontos fortes"
                 ),
-                contexts = listOf("Entrevistas", "Processos seletivos")
+                contexts = listOf("Entrevistas", "Processos seletivos"),
+                avatarRes = R.drawable.mentor_camila
             ),
             Mentor(
-                id = "lucas",
-                name = "Lucas Mendes",
+                id = "roberto",
+                name = "Roberto Tenório",
                 roleAndFocus = "Mentor de Carreira Jovem · Apresentações autênticas para dinâmicas e seleções.",
                 category = MentorCategory.APRESENTACAO,
                 roleSummary = "Mentor de Carreira Jovem",
@@ -117,7 +119,8 @@ private val mockMentorSections = listOf(
                     "Participar de dinâmicas",
                     "Comunicar sua trajetória com autenticidade"
                 ),
-                contexts = listOf("Dinâmicas", "Seleções")
+                contexts = listOf("Dinâmicas", "Seleções"),
+                avatarRes = R.drawable.mentor_roberto
             ),
             Mentor(
                 id = "juliana",
@@ -133,7 +136,8 @@ private val mockMentorSections = listOf(
                     "Criar uma primeira impressão marcante",
                     "Organizar sua apresentação pessoal"
                 ),
-                contexts = listOf("Entrevistas", "Networking")
+                contexts = listOf("Entrevistas", "Networking"),
+                avatarRes = R.drawable.mentor_juliana
             )
         )
     ),
@@ -155,7 +159,8 @@ private val mockMentorSections = listOf(
                     "Sintetizar ideias e projetos",
                     "Apresentar propostas com clareza"
                 ),
-                contexts = listOf("Startups", "Apresentações")
+                contexts = listOf("Startups", "Apresentações"),
+                avatarRes = R.drawable.mentor_mariana
             ),
             Mentor(
                 id = "rafael",
@@ -171,7 +176,8 @@ private val mockMentorSections = listOf(
                     "Evidenciar o impacto do projeto",
                     "Adaptar o pitch ao público"
                 ),
-                contexts = listOf("Projetos", "Startups")
+                contexts = listOf("Projetos", "Startups"),
+                avatarRes = R.drawable.mentor_rafael
             ),
             Mentor(
                 id = "gabriel",
@@ -187,7 +193,8 @@ private val mockMentorSections = listOf(
                     "Organizar a estrutura visual",
                     "Apresentar ideias inovadoras"
                 ),
-                contexts = listOf("Inovação", "Apresentações")
+                contexts = listOf("Inovação", "Apresentações"),
+                avatarRes = R.drawable.mentor_gabriel
             )
         )
     ),
@@ -209,7 +216,8 @@ private val mockMentorSections = listOf(
                     "Projetar a voz com clareza",
                     "Falar com mais calma"
                 ),
-                contexts = listOf("Oratória", "Apresentações")
+                contexts = listOf("Oratória", "Apresentações"),
+                avatarRes = R.drawable.mentor_beatriz
             ),
             Mentor(
                 id = "tiago",
@@ -225,7 +233,8 @@ private val mockMentorSections = listOf(
                     "Usar postura e gestos",
                     "Ganhar confiança ao falar"
                 ),
-                contexts = listOf("Oratória", "Conversas")
+                contexts = listOf("Oratória", "Conversas"),
+                avatarRes = R.drawable.mentor_tiago
             ),
             Mentor(
                 id = "larissa",
@@ -241,7 +250,8 @@ private val mockMentorSections = listOf(
                     "Fortalecer sua presença",
                     "Preparar apresentações"
                 ),
-                contexts = listOf("Apresentações", "Oratória")
+                contexts = listOf("Apresentações", "Oratória"),
+                avatarRes = R.drawable.mentor_larissa
             )
         )
     )

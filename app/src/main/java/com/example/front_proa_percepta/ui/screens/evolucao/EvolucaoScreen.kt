@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.rememberLightSelectionHaptic
 import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardWhite
@@ -64,6 +65,7 @@ fun EvolucaoContent(
     onToggleTheme: () -> Unit = {}
 ) {
     var periodoSelecionado by remember { mutableStateOf("Semana") }
+    val selectionHaptic = rememberLightSelectionHaptic()
 
     Column(
         modifier = Modifier
@@ -93,7 +95,10 @@ fun EvolucaoContent(
                         tint = CorSubTitulo,
                         modifier = Modifier
                             .size(24.dp)
-                            .clickable { onVoltar() }
+                            .clickable {
+                                selectionHaptic()
+                                onVoltar()
+                            }
                     )
                     CamaleaoLogo(modifier = Modifier.size(28.dp))
                     Text(
@@ -136,7 +141,12 @@ fun EvolucaoContent(
                 listOf("Semana", "Mês", "Tudo").forEach { periodo ->
                     val selecionado = periodo == periodoSelecionado
                     Surface(
-                        onClick = { periodoSelecionado = periodo },
+                        onClick = {
+                            if (!selecionado) {
+                                selectionHaptic()
+                            }
+                            periodoSelecionado = periodo
+                        },
                         shape = RoundedCornerShape(20.dp),
                         color = if (selecionado) FundoSelecao else CardWhite,
                         border = BorderStroke(1.dp, if (selecionado) VerdePercepta else BordaPercepta)

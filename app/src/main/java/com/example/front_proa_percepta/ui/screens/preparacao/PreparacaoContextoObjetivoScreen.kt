@@ -22,7 +22,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +34,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.rememberSelectionHaptic
 import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
@@ -57,8 +58,9 @@ fun PreparacaoContextoObjetivoScreen(
     onToggleTheme: () -> Unit = {},
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
-    val estado by preparacaoViewModel.uiState.collectAsState()
-    val contextoState by preparacaoViewModel.contextoState.collectAsState()
+    val estado by preparacaoViewModel.uiState.collectAsStateWithLifecycle()
+    val contextoState by preparacaoViewModel.contextoState.collectAsStateWithLifecycle()
+    val selectionHaptic = rememberSelectionHaptic()
 
     // Exatamente 3 opções conforme o layout original
     val opcoesImagem = remember {
@@ -169,7 +171,12 @@ fun PreparacaoContextoObjetivoScreen(
                     ChipOpcao(
                         opcao = opcao,
                         selecionada = selecionada,
-                        onClick = { preparacaoViewModel.alternarImagem(opcao) },
+                        onClick = {
+                            if (selecionada || estado.imagensSelecionadas.size < 2) {
+                                selectionHaptic()
+                            }
+                            preparacaoViewModel.alternarImagem(opcao)
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)
@@ -276,6 +283,9 @@ fun PreparacaoContextoObjetivoScreen(
                                 )
                             },
                             onClick = {
+                                if (contexto != estado.contextoSelecionado) {
+                                    selectionHaptic()
+                                }
                                 preparacaoViewModel.selecionarContexto(contexto)
                                 menuContextoAberto = false
                             }

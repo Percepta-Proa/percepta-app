@@ -19,12 +19,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Briefcase
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Flame
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.TrendingUp
 import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.rememberLightSelectionHaptic
 import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.screens.ofensiva.DiaDaSemana
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaUiState
@@ -48,16 +50,35 @@ fun InicialScreen(
     onNavegarPlanos: () -> Unit = {},
     onToggleTheme: () -> Unit = {}
 )  {
-    val ofensivaState by ofensivaViewModel.uiState.collectAsState()
+    val ofensivaState by ofensivaViewModel.uiState.collectAsStateWithLifecycle()
+    val selectionHaptic = rememberLightSelectionHaptic()
 
     InicialContent(
         ofensivaState = ofensivaState,
-        onNavegarOfensiva = onNavegarOfensiva,
-        onNavegarEvolucao = onNavegarEvolucao,
-        onTrocarSituacao = onTrocarSituacao,
-        onCapturarMomento = onCapturarMomento,
-        onNavegarPlanos = onNavegarPlanos,
-        onToggleTheme = onToggleTheme
+        onNavegarOfensiva = {
+            selectionHaptic()
+            onNavegarOfensiva()
+        },
+        onNavegarEvolucao = {
+            selectionHaptic()
+            onNavegarEvolucao()
+        },
+        onTrocarSituacao = {
+            selectionHaptic()
+            onTrocarSituacao()
+        },
+        onCapturarMomento = {
+            selectionHaptic()
+            onCapturarMomento()
+        },
+        onNavegarPlanos = {
+            selectionHaptic()
+            onNavegarPlanos()
+        },
+        onToggleTheme = {
+            selectionHaptic()
+            onToggleTheme()
+        }
     )
 }
 
