@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.front_proa_percepta.data.model.ResultadoAnalise
+import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardBackground
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
@@ -40,14 +42,20 @@ import com.example.front_proa_percepta.ui.theme.VerdePercepta
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaCamera(
+    flow: AnaliseFlowViewModel,
     viewModel: CameraViewModel = viewModel(),
     onVoltar: (() -> Unit)? = null,
-    onAvancar: (() -> Unit)? = null
+    onAvancar: ((ResultadoAnalise) -> Unit)? = null
 ) {
     val estadoCamera by viewModel.estadoCamera.collectAsState()
     val estadoAnalise by viewModel.estadoAnalise.collectAsState()
+    val formulario by flow.formulario.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val contexto = LocalContext.current
+
+    LaunchedEffect(formulario) {
+        viewModel.configurarFormulario(formulario.objetivoId, formulario.contextoId, flow)
+    }
 
     val lancadorPermissoes = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -269,19 +277,20 @@ fun TelaCamera(
                             Spacer(modifier = Modifier.height(10.dp))
 
                             Text(
-                                text = analiseSucesso.resultado.resumo.ifEmpty { "Análise concluída com sucesso!" },
+                                text = analiseSucesso.resultado.interpretacaoContextual ?: "Análise concluída com sucesso!",
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
                                 color = CorTitulo,
                                 textAlign = TextAlign.Center,
-                                maxLines = 2,
+                                maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
                             )
 
-                            if (analiseSucesso.resultado.recomendacao.isNotEmpty()) {
+                            val pontoForte = analiseSucesso.resultado.pontosFortes?.firstOrNull()
+                            if (!pontoForte.isNullOrEmpty()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = analiseSucesso.resultado.recomendacao,
+                                    text = pontoForte,
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,
                                     color = CorSubTitulo,
@@ -315,8 +324,9 @@ fun TelaCamera(
 
                                 Button(
                                     onClick = {
+                                        val resultado = analiseSucesso.resultado
                                         viewModel.limparEstadoAnalise()
-                                        onAvancar?.invoke()
+                                        onAvancar?.invoke(resultado)
                                     },
                                     modifier = Modifier
                                         .weight(1f)

@@ -49,13 +49,11 @@ import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScree
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
 import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
 
-// Mapa do app: quem leva para quem. So mexa aqui para ligar uma tela nova.
 @Composable
 fun PerceptaNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
 
-    // ViewModel da ofensiva no nivel do app: Missoes registra, Ofensiva exibe, os dois usam o mesmo objeto.
     val ofensivaViewModel: OfensivaViewModel = viewModel()
 
     Scaffold(
@@ -86,35 +84,23 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 composable(Rotas.PREPARACAO_PASSO1) { entry ->
                     PreparacaoContextoObjetivoScreen(
                         flow = fluxoDaAnalise(entry, navController),
-                        onNext = { navController.navigate(Rotas.PREPARACAO_PASSO2) },
+                        onNext = { navController.navigate(Rotas.CAMERA) },
                         onVoltar = { navController.popBackStack() }
                     )
                 }
 
-                composable(Rotas.PREPARACAO_PASSO2) { entry ->
-                    PreparacaoFotoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
-                        onEnviar = { navController.navigate(Rotas.PROCESSAMENTO) },
-                        onVoltar = { navController.popBackStack() }
-                    )
-                }
-
-                composable(Rotas.CAMERA) {
+                composable(Rotas.CAMERA) { entry ->
+                    val flow = fluxoDaAnalise(entry, navController)
                     TelaCamera(
+                        flow = flow,
                         onVoltar = { navController.popBackStack() },
-                        onAvancar = { navController.navigate(Rotas.PROCESSAMENTO) }
-                    )
-                }
-
-                composable(Rotas.PROCESSAMENTO) { entry ->
-                    ProcessamentoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
-                        onConcluido = {
+                        onAvancar = { resultado ->
+                            flow.guardarResultado(resultado)
+                            flow.descartarFoto()
                             navController.navigate(Rotas.RESULTADO) {
                                 popUpTo(Rotas.PREPARACAO_PASSO1)
                             }
-                        },
-                        onVoltar = { navController.popBackStack() }
+                        }
                     )
                 }
 
@@ -131,7 +117,6 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 }
 
                 composable(Rotas.MISSOES) { entry ->
-                    // ViewModel das missoes no mesmo grafo "analise": as missoes concluidas nao se perdem ao voltar.
                     val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_ANALISE) }
                     MissoesScreen(
                         flow = fluxoDaAnalise(entry, navController),
@@ -151,6 +136,7 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                 }
 
             }
+
             navigation(startDestination = Rotas.INICIAL, route = Rotas.GRAFO_PRINCIPAL) {
                 composable(Rotas.INICIAL){
                     InicialScreen(
@@ -158,7 +144,9 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
                         onNavegarOfensiva = { navController.navigate(Rotas.OFENSIVA) },
                         onNavegarEvolucao = { navController.navigate(Rotas.EVOLUCAO) },
                         onTrocarSituacao = { /* espaco livre para implementar algo depois */ },
-                        onCapturarMomento = { /* espaco livre para adicionar algum caminho dps */ },
+                        onCapturarMomento = {
+                            navController.navigate(Rotas.GRAFO_ANALISE)
+                        },
                         onNavegarPlanos = {
                             navController.navigate(Rotas.PLANOS)
                         }
@@ -238,8 +226,6 @@ fun PerceptaNavHost(navController: NavHostController = rememberNavController()) 
     }
 }
 
-// Pega o ViewModel que pertence ao grupo "analise" (e nao a tela atual).
-// Assim todas as telas do grupo enxergam o mesmo formulario e o mesmo resultado.
 @Composable
 private fun fluxoDaAnalise(
     entry: NavBackStackEntry,
