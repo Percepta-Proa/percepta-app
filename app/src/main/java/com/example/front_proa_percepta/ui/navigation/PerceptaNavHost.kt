@@ -53,7 +53,6 @@ import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaViewModel
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
-import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
 import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.launch
@@ -75,7 +74,7 @@ fun PerceptaNavHost(
 
     Scaffold(
         bottomBar = {
-            if(currentRoute?.startsWith(Rotas.MISSOES) == true || currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
+            if (currentRoute?.startsWith(Rotas.MISSOES) == true || currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
                 NavBar(navController = navController)
             }
         }
@@ -127,6 +126,7 @@ fun PerceptaNavHost(
                     }
                 })
             }
+
             composable(Rotas.ERRO) {
                 ErroGenerico(
                     onTentarNovamente = { navController.popBackStack() },
@@ -158,8 +158,7 @@ fun PerceptaNavHost(
                             }
                         },
                         onVoltar = { navController.popBackStack() },
-                        onToggleTheme = onToggleTheme,
-
+                        onToggleTheme = onToggleTheme
                     )
                 }
 
@@ -179,13 +178,18 @@ fun PerceptaNavHost(
                 }
 
                 composable(Rotas.RESULTADO) { entry ->
+                    val flow = fluxoDaAnalise(entry, navController)
                     ResultadoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
+                        flow = flow,
                         onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                         onComparar = { navController.navigate(Rotas.COMPARACAO) },
                         onVoltar = { navController.popBackStack() },
                         onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) },
-                        onVerMissoes = { navController.navigate(Rotas.MISSOES) }
+                        onVerMissoes = {
+                            val resultado = flow.resultado.value
+                            val analiseId = resultado?.id ?: ""
+                            navController.navigate("${Rotas.MISSOES}?analiseId=$analiseId")
+                        }
                     )
                 }
 

@@ -22,24 +22,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.rememberSelectionHaptic
 import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.CardWhite
 import com.example.front_proa_percepta.ui.theme.CorFundo
 import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
@@ -57,15 +58,20 @@ fun PreparacaoContextoObjetivoScreen(
     onToggleTheme: () -> Unit = {},
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
-    val estado by preparacaoViewModel.uiState.collectAsState()
-    val contextoSate by preparacaoViewModel.contextoState.collectAsState()
+    val estado by preparacaoViewModel.uiState.collectAsStateWithLifecycle()
+    val contextoState by preparacaoViewModel.contextoState.collectAsStateWithLifecycle()
+    val objetivoState by preparacaoViewModel.objetivoState.collectAsStateWithLifecycle()
+    val selectionHaptic = rememberSelectionHaptic()
 
-    val opcoesImagem = remember {
-        listOf("Confiança", "Profissionalismo", "Criatividade")
+    val listaObjetivos = when (val o = objetivoState) {
+        is ObjetivoUiState.Sucesso -> o.objetivos
+        else -> emptyList()
     }
 
-    val contextos = when (val c = contextoSate) {
-        is ContextoUiState.Sucesso -> c.contextos.map { it.nome }
+    val opcoesImagem = listaObjetivos.map { it.nome }.ifEmpty { listOf("Confiança", "Profissionalismo", "Criatividade") }
+
+    val listaContextos = when (val c = contextoState) {
+        is ContextoUiState.Sucesso -> c.contextos
         else -> emptyList()
     }
 
@@ -77,12 +83,11 @@ fun PreparacaoContextoObjetivoScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(CorFundo)
+            .statusBarsPadding()
     ) {
-        // Cabeçalho
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -111,13 +116,12 @@ fun PreparacaoContextoObjetivoScreen(
             ThemeToggleButton(onToggleTheme = onToggleTheme)
         }
 
-        // Conteúdo principal
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 18.dp),
+                .padding(top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
@@ -160,24 +164,22 @@ fun PreparacaoContextoObjetivoScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                opcoesImagem.chunked(2).forEach { linha ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        linha.forEach { opcao ->
-                            val selecionada = opcao in estado.imagensSelecionadas
+                opcoesImagem.forEach { opcao ->
+                    val selecionada = opcao in estado.imagensSelecionadas
 
-                            ChipOpcao(
-                                opcao = opcao,
-                                selecionada = selecionada,
-                                onClick = { preparacaoViewModel.alternarImagem(opcao) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(44.dp)
-                            )
-                        }
-                    }
+                    ChipOpcao(
+                        opcao = opcao,
+                        selecionada = selecionada,
+                        onClick = {
+                            if (selecionada || estado.imagensSelecionadas.size < 2) {
+                                selectionHaptic()
+                            }
+                            preparacaoViewModel.alternarImagem(opcao)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(46.dp)
+                    )
                 }
             }
 
@@ -194,9 +196,15 @@ fun PreparacaoContextoObjetivoScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { menuContextoAberto = true },
+                        .clickable {
+                            if (contextoState is ContextoUiState.Erro) {
+                                preparacaoViewModel.carregarContextos()
+                            } else if (contextoState is ContextoUiState.Sucesso) {
+                                menuContextoAberto = true
+                            }
+                        },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = CardWhite,
                     border = BorderStroke(1.dp, BordaPercepta)
                 ) {
                     Column(
@@ -216,25 +224,40 @@ fun PreparacaoContextoObjetivoScreen(
                             Spacer(modifier = Modifier.width(10.dp))
 
                             Text(
-                                text = estado.contextoSelecionado ?: "Selecione um contexto",
+                                text = when (contextoState) {
+                                    is ContextoUiState.Carregando -> "Carregando contextos..."
+                                    is ContextoUiState.Erro -> "Não foi possível carregar os contextos"
+                                    else -> estado.contextoSelecionado ?: "Selecione um contexto"
+                                },
                                 modifier = Modifier.weight(1f),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = CorTitulo
+                                color = if (contextoState is ContextoUiState.Erro) CorSubTitulo else CorTitulo
                             )
 
-                            Icon(
-                                imageVector = Icons.Default.ExpandMore,
-                                contentDescription = "Escolher contexto",
-                                tint = CorSubTitulo
-                            )
+                            if (contextoState is ContextoUiState.Carregando) {
+                                androidx.compose.material3.CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = VerdePercepta
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.ExpandMore,
+                                    contentDescription = "Escolher contexto",
+                                    tint = CorSubTitulo
+                                )
+                            }
                         }
 
                         Text(
-                            text = if (estado.contextoSelecionado == null) {
-                                "Escolha o momento em que você deseja transmitir essa imagem."
-                            } else {
-                                "Contexto escolhido para orientar sua análise."
+                            text = when (contextoState) {
+                                is ContextoUiState.Erro -> "Toque para tentar carregar novamente."
+                                else -> if (estado.contextoSelecionado == null) {
+                                    "Escolha o momento em que você deseja transmitir essa imagem."
+                                } else {
+                                    "Contexto escolhido para orientar sua análise."
+                                }
                             },
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
@@ -246,19 +269,22 @@ fun PreparacaoContextoObjetivoScreen(
                 DropdownMenu(
                     expanded = menuContextoAberto,
                     onDismissRequest = { menuContextoAberto = false },
-                    modifier = Modifier.background(Color.White)
+                    modifier = Modifier.background(CardWhite)
                 ) {
-                    contextos.forEach { contexto ->
+                    listaContextos.forEach { contextoObj ->
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = contexto,
+                                    text = contextoObj.nome,
                                     color = CorTitulo,
                                     fontWeight = FontWeight.Medium
                                 )
                             },
                             onClick = {
-                                preparacaoViewModel.selecionarContexto(contexto)
+                                if (contextoObj.nome != estado.contextoSelecionado) {
+                                    selectionHaptic()
+                                }
+                                preparacaoViewModel.selecionarContexto(contextoObj.nome, contextoObj.id)
                                 menuContextoAberto = false
                             }
                         )
@@ -274,27 +300,37 @@ fun PreparacaoContextoObjetivoScreen(
             )
         }
 
-        // Rodapé modernizado
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(FundoRodape)
-                .padding(horizontal = 20.dp)
-                .padding(top = 12.dp, bottom = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
-                onClick = onNext,
-                enabled = estado.podeContinuar,
+                onClick = {
+                    val objetivoId = listaObjetivos
+                        .firstOrNull { it.nome == estado.imagensSelecionadas.firstOrNull() }?.id
+                    flow.atualizarFormulario(
+                        flow.formulario.value.copy(
+                            objetivoId = objetivoId,
+                            contextoId = estado.contextoSelecionadoId
+                        )
+                    )
+                    onNext()
+                },
+                enabled = estado.podeContinuar
+                        && listaObjetivos.isNotEmpty()
+                        && estado.contextoSelecionadoId != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePercepta,
-                    contentColor = Color.White,
+                    contentColor = CardWhite,
                     disabledContainerColor = FundoDesabilitado,
-                    disabledContentColor = Color.White
+                    disabledContentColor = CardWhite
                 )
             ) {
                 Text(
@@ -329,7 +365,7 @@ private fun ChipOpcao(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (selecionada) FundoSelecao else Color.White,
+        targetValue = if (selecionada) FundoSelecao else CardWhite,
         animationSpec = tween(durationMillis = 150),
         label = "chipBg"
     )
@@ -349,13 +385,13 @@ private fun ChipOpcao(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = opcao,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 color = if (selecionada) VerdePercepta else CorTitulo,
                 fontWeight = if (selecionada) FontWeight.Bold else FontWeight.Medium
             )
@@ -365,7 +401,7 @@ private fun ChipOpcao(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = "Selecionada",
                     tint = VerdePercepta,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
