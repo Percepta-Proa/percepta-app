@@ -74,7 +74,7 @@ fun PerceptaNavHost(
 
     Scaffold(
         bottomBar = {
-            if(currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
+            if(currentRoute?.startsWith(Rotas.MISSOES) == true || currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
                 NavBar(navController = navController)
             }
         }
@@ -177,17 +177,6 @@ fun PerceptaNavHost(
                     )
                 }
 
-                composable(Rotas.MISSOES) { entry ->
-                    val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_ANALISE) }
-                    MissoesScreen(
-                        flow = fluxoDaAnalise(entry, navController),
-                        viewModel = viewModel<MissoesViewModel>(viewModelStoreOwner = grafo),
-                        onVoltar = { navController.popBackStack() },
-                        onMissaoConcluida = ofensivaViewModel::registrarConclusaoHoje,
-                        onContinuar = { navController.navigate(Rotas.OFENSIVA) }
-                    )
-                }
-
                 composable(Rotas.PLANO_DE_AJUSTE) { entry ->
                     PlanoDeAjusteScreen(
                         flow = fluxoDaAnalise(entry, navController),
@@ -214,6 +203,32 @@ fun PerceptaNavHost(
                 composable(Rotas.COMPARACAO) { entry ->
                     ComparacaoScreen(
                         onVoltar = { navController.popBackStack() }
+                    )
+                }
+
+                composable(
+                    route = "${Rotas.MISSOES}?analiseId={analiseId}",
+                    arguments = listOf(navArgument("analiseId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    })
+                ) { entry ->
+                    val analiseId = entry.arguments?.getString("analiseId") ?: ""
+                    val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_PRINCIPAL) }
+                    MissoesScreen(
+                        flow = fluxoDaAnalise(entry, navController),
+                        viewModel = viewModel<MissoesViewModel>(viewModelStoreOwner = grafo),
+                        analiseId = analiseId,
+                        onVoltar = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Rotas.INICIAL) {
+                                    popUpTo(Rotas.INICIAL) { inclusive = true }
+                                }
+                            }
+                        },
+                        onMissaoConcluida = ofensivaViewModel::registrarConclusaoHoje,
+                        onContinuar = { navController.navigate(Rotas.OFENSIVA) }
                     )
                 }
 
@@ -324,6 +339,12 @@ private fun fluxoDaAnalise(
     entry: NavBackStackEntry,
     navController: NavHostController
 ): AnaliseFlowViewModel {
-    val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_ANALISE) }
+    val grafo = remember(entry) {
+        try {
+            navController.getBackStackEntry(Rotas.GRAFO_ANALISE)
+        } catch (_: Exception) {
+            entry
+        }
+    }
     return viewModel<AnaliseFlowViewModel>(viewModelStoreOwner = grafo)
 }

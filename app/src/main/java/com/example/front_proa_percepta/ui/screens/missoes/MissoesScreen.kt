@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,12 +54,11 @@ import com.example.front_proa_percepta.ui.theme.FundoRodape
 import com.example.front_proa_percepta.ui.theme.FundoSelecao
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
-// Card: Front - lista de missoes e concluir.
-// Modelo visual: ResultadoScreen. As missoes sao geradas ao chegar do resultado.
 @Composable
 fun MissoesScreen(
     flow: AnaliseFlowViewModel,
     viewModel: MissoesViewModel,
+    analiseId: String,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
     onContinuar: () -> Unit = {},
@@ -66,8 +67,7 @@ fun MissoesScreen(
     val resultado by flow.resultado.collectAsStateWithLifecycle()
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Gera as missoes ao chegar da tela de resultado (nao repete se ja existem).
-    LaunchedEffect(Unit) { viewModel.gerar(resultado) }
+    LaunchedEffect(Unit) { viewModel.carregarMissoes(analiseId ?: "", resultado) }
 
     MissoesContent(
         estado = estado,
@@ -99,7 +99,9 @@ fun MissoesContent(
         containerColor = CorFundo,
         topBar = { MissoesNav(onVoltar = onVoltar) },
         bottomBar = {
-            if (estado is MissoesUiState.Sucesso) MissoesFooter(estado.missoes, onContinuar)
+            if (estado is MissoesUiState.Sucesso && estado.missoes.isNotEmpty()) {
+                MissoesFooter(estado.missoes, onContinuar)
+            }
         }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
@@ -111,55 +113,80 @@ fun MissoesContent(
                     onTentarNovamente = onTentarNovamente
                 )
 
-                is MissoesUiState.Vazio -> Text(
-                    "Você ainda não tem missões por aqui.",
-                    fontSize = 17.sp,
-                    color = CorSubTitulo,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
-                )
+                is MissoesUiState.Vazio -> EstadoVazioMissoes()
 
-                is MissoesUiState.Sucesso -> Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 24.dp, vertical = 4.dp)
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        "Pequenas missões,\n" + "no seu ritmo.",
-                        fontSize = 26.sp,
-                        lineHeight = 30.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CorTitulo
-                    )
-                    Text(
-                        "Toque na missão para marcar como concluída.",
-                        fontSize = 15.sp,
-                        color = CorSubTitulo
-                    )
+                is MissoesUiState.Sucesso -> {
+                    if (estado.missoes.isEmpty()) {
+                        EstadoVazioMissoes()
+                    } else {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .padding(horizontal = 24.dp, vertical = 4.dp)
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            Text(
+                                "Pequenas missões,\n" + "no seu ritmo.",
+                                fontSize = 26.sp,
+                                lineHeight = 30.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CorTitulo
+                            )
+                            Text(
+                                "Toque na missão para marcar como concluída.",
+                                fontSize = 15.sp,
+                                color = CorSubTitulo
+                            )
 
-                    estado.missoes.forEach { missao ->
-                        MissaoCard(
-                            missao = missao,
-                            onConcluir = { onConcluir(missao.id) }
-                        )
+                            estado.missoes.forEach { missao ->
+                                MissaoCard(
+                                    missao = missao,
+                                    onConcluir = { onConcluir(missao.id) }
+                                )
+                            }
+
+                            Text(
+                                "Percepções variam com o contexto. Esta leitura é orientativa, não clínica.",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Light
+                            )
+                        }
                     }
-
-                    Text(
-                        "Percepções variam com o contexto. Esta leitura é orientativa, não clínica.",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Light
-                    )
                 }
             }
         }
     }
 }
 
-// Mesmo visual do Card compartilhado (borda, cantos de 8dp, titulo + divisor + texto),
-// com a bolinha de concluir. Concluida: fundo verde claro, borda verde e titulo riscado.
+@Composable
+fun EstadoVazioMissoes(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Nenhuma missão por aqui ainda",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = CorTitulo,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Faça sua primeira análise para receber missões personalizadas.",
+            fontSize = 14.sp,
+            color = CorSubTitulo,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
 @Composable
 private fun MissaoCard(
     missao: Missao,
@@ -211,7 +238,7 @@ private fun MissaoCard(
                     .background(BordaPercepta)
             )
             Text(missao.descricao, color = CorSubTitulo, fontSize = 14.sp)
-            Text(missao.orientacao, color = CorTitulo, fontSize = 13.sp)
+            Text(missao.orientacaoPratica, color = CorTitulo, fontSize = 13.sp)
             if (concluida) {
                 Text("Concluída", fontSize = 12.sp, color = VerdePercepta)
             }
@@ -310,8 +337,8 @@ private fun MissoesPreview() {
     MissoesContent(
         estado = MissoesUiState.Sucesso(
             listOf(
-                Missao("1", "Dê espaço aos ombros", "Perceba onde seus ombros estão.", "Relaxe por 1 minuto.", concluida = true),
-                Missao("2", "Traga um detalhe seu", "Um toque pessoal aproxima.", "Escolha um acessório.")
+                Missao(id = "1", analiseId = "a1", titulo = "Dê espaço aos ombros", descricao = "Perceba onde seus ombros estão.", orientacaoPratica = "Relaxe por 1 minuto.", concluida = true),
+                Missao(id = "2", analiseId = "a1", titulo = "Traga um detalhe seu", descricao = "Um toque pessoal aproxima.", orientacaoPratica = "Escolha um acessório.")
             )
         ),
         onConcluir = {},
