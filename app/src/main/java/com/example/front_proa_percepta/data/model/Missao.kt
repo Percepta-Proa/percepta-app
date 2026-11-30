@@ -1,11 +1,19 @@
 package com.example.front_proa_percepta.data.model
 
-// Uma missao e uma acao pratica e pequena sugerida a partir do resultado da analise.
-// Por enquanto as missoes sao geradas localmente (Fake) pelo MissoesViewModel.
+import java.util.UUID
 data class Missao(
-    val id: String,
+    val id: String = UUID.randomUUID().toString(),
+    val analiseId: String = "",
     val titulo: String,
     val descricao: String,
-    val orientacao: String, // orientacao pratica: o que fazer, de forma concreta
-    val concluida: Boolean = false
+    val orientacaoPratica: String,
+    val estado: EstadoMissao = EstadoMissao.PENDENTE,
+    val concluida: Boolean = false,
+    val concluidaEm: String? = null
 )
+
+enum class EstadoMissao {
+    PENDENTE,
+    EM_ANDAMENTO,
+    CONCLUIDA
+}
