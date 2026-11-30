@@ -1,57 +1,68 @@
 package com.example.front_proa_percepta.data.model
 
-enum class EstadoPrincipal { CONFIANCA, PROFISSIONALISMO, CRIATIVIDADE }
+enum class EstadoPrincipal { CONFIANCA, PROFISSIONALISMO, CRIATIVIDADE, OUTRO }
 
-enum class Coluna { ERETA, CURVADA, NAO_OBSERVAVEL }
-enum class Ombros { ALINHADOS, CAIDOS, ASSIMETRICOS, NAO_OBSERVAVEL }
-enum class Cabeca { ALINHADA, PROJETADA, INCLINADA, NAO_OBSERVAVEL }
-enum class Bracos { RELAXADOS, CRUZADOS, ABERTOS, NOS_BOLSOS, OUTRO, NAO_OBSERVAVEL }
-enum class NivelInvestimento { NENHUM, BAIXO, MEDIO, ALTO }
+enum class SituacaoDimensao { LONGE, A_CAMINHO, PERTO, ATINGIDO }
 
 data class Metricas(
-    val profissionalismoPercebido: Int?,
-    val confiancaVisualPercebida: Int?,
-    val criatividadeVisual: Int?,
+    val profissionalismo: Int?,
+    val confianca: Int?,
+    val criatividade: Int?,
     val versatilidade: Int?
 )
 
-data class Postura(
-    val coluna: Coluna?,
-    val ombros: Ombros?,
-    val cabeca: Cabeca?,
-    val bracos: Bracos?
+data class NotasRoupa(
+    val confianca: Int?,
+    val profissionalismo: Int?,
+    val criatividade: Int?,
+    val versatilidade: Int?
 )
 
-data class PistasObservadas(
-    val roupa: List<String>,
-    val postura: List<String>
+data class NotasPostura(
+    val confianca: Int?,
+    val profissionalismo: Int?,
+    val criatividade: Int?
 )
 
-data class RecomendacaoRoupa(
-    val objetivo: String,
-    val opcaoAcessivel: String,
-    val opcaoMaiorInvestimento: String
+data class Observacoes(
+    val roupa: List<String>?,
+    val postura: List<String>?
 )
 
-data class Recomendacoes(
-    val nivelInvestimento: NivelInvestimento?,
-    val roupa: List<RecomendacaoRoupa>, // ate 3
-    val postura: List<String>
+data class AjustesSugeridos(
+    val roupa: List<String>?,
+    val postura: List<String>?
 )
 
-data class Resultado(
-    val metricas: Metricas,
-    val compatibilidade: Int?,
-    val postura: Postura,
-    val pistasObservadas: PistasObservadas,
-    val recomendacoes: Recomendacoes,
-    val feedback: String? // o prompt atual ainda nao devolve: pode vir null
+data class AlternativaInvestimento(
+    val descricao: String?,
+    val prioridade: String?
+)
+
+data class Investimento(
+    val semCusto: AlternativaInvestimento?,
+    val baixoCusto: AlternativaInvestimento?
+)
+
+data class SituacaoObjetivo(
+    val roupa: SituacaoDimensao?,
+    val postura: SituacaoDimensao?
 )
 
 data class ResultadoAnalise(
     val id: String,
-    val resultado: Resultado,
-    val estadoPrincipal: EstadoPrincipal,
-    val analiseOrigemId: String?, // preenchido quando e uma reavaliacao
-    val criadaEm: String
+    val idUsuario: String?,
+    val fotoUtilizavel: Boolean,
+    val motivoSeNao: String?,
+    val compatibilidadeContextoAlvo: Int?,
+    val metricas: Metricas?,
+    val roupa: NotasRoupa?,
+    val postura: NotasPostura?,
+    val observacoes: Observacoes?,
+    val interpretacaoContextual: String?,
+    val pontosFortes: List<String>?,
+    val ajustesSugeridos: AjustesSugeridos?,
+    val investimento: Investimento?,
+    val estadoPrincipal: EstadoPrincipal?,
+    val situacaoObjetivo: SituacaoObjetivo?
 )

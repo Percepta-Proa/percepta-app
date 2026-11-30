@@ -1,4 +1,3 @@
-
 package com.example.front_proa_percepta.ui.screens.preparacao
 
 import android.annotation.SuppressLint
@@ -21,8 +20,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.ThemeToggleButton
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CorFundo
@@ -52,19 +53,10 @@ fun PreparacaoContextoObjetivoScreen(
     flow: AnaliseFlowViewModel,
     onNext: () -> Unit,
     onVoltar: () -> Unit,
-    onErroInesperado: () -> Unit,
+    onIrParaInicio: () -> Unit = {},
+    onToggleTheme: () -> Unit = {},
     preparacaoViewModel: PreparacaoViewModel = viewModel()
 ) {
-    LaunchedEffect(Unit) {
-        preparacaoViewModel.erroInesperado.collect { onErroInesperado() }
-    }
-
-    LaunchedEffect(Unit) {
-        if (preparacaoViewModel.contextoState.value is ContextoUiState.Erro) {
-            preparacaoViewModel.carregarContextos()
-        }
-    }
-
     val estado by preparacaoViewModel.uiState.collectAsState()
     val contextoSate by preparacaoViewModel.contextoState.collectAsState()
 
@@ -81,7 +73,6 @@ fun PreparacaoContextoObjetivoScreen(
         mutableStateOf(false)
     }
 
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -93,26 +84,31 @@ fun PreparacaoContextoObjetivoScreen(
                 .fillMaxWidth()
                 .background(Color.White)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Voltar",
-                tint = CorSubTitulo,
-                modifier = Modifier
-                    .size(22.dp)
-                    .clickable(onClick = onVoltar)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Voltar",
+                    tint = CorSubTitulo,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clickable(onClick = onVoltar)
+                )
+                CamaleaoLogo(modifier = Modifier.size(26.dp))
+                Text(
+                    text = "Sua intenção",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = CorTitulo
+                )
+            }
 
-            Text(
-                text = "Sua intenção",
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = CorTitulo
-            )
-
+            ThemeToggleButton(onToggleTheme = onToggleTheme)
         }
 
         // Conteúdo principal
@@ -141,7 +137,6 @@ fun PreparacaoContextoObjetivoScreen(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            // Título e contador das opções
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -162,7 +157,6 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            // Opções simétricas em duas colunas com animação de 150ms
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -196,7 +190,6 @@ fun PreparacaoContextoObjetivoScreen(
                 color = CorSubTitulo
             )
 
-            // Cartão de contexto modernizado
             Box {
                 Surface(
                     modifier = Modifier
@@ -311,13 +304,19 @@ fun PreparacaoContextoObjetivoScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = "Você pode mudar de ideia a qualquer momento.",
-                fontSize = 11.sp,
-                color = CorSubTitulo
-            )
+            TextButton(
+                onClick = onIrParaInicio
+            ) {
+                Text(
+                    text = "Ir para o início",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = CorSubTitulo,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -380,8 +379,6 @@ fun PreparacaoContextoObjetivoScreenPreview() {
     PreparacaoContextoObjetivoScreen(
         flow = AnaliseFlowViewModel(),
         onNext = {},
-        onVoltar = {},
-        onErroInesperado = {}
+        onVoltar = {}
     )
 }
-

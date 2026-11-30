@@ -36,22 +36,22 @@ import com.composables.icons.lucide.Briefcase
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.PersonStanding
+import com.composables.icons.lucide.Speech
 import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.Trophy
 import com.example.front_proa_percepta.R
 import com.example.front_proa_percepta.ui.theme.FrontProaPerceptaTheme
+import com.example.front_proa_percepta.ui.theme.CorFundo
+import com.example.front_proa_percepta.ui.theme.CorTitulo
+import com.example.front_proa_percepta.ui.theme.CorSubTitulo
+import com.example.front_proa_percepta.ui.theme.CardWhite
+import com.example.front_proa_percepta.ui.theme.VerdePercepta
+import com.example.front_proa_percepta.ui.theme.VerdePerceptaSecundario
+import com.example.front_proa_percepta.ui.theme.BordaPercepta
+import com.example.front_proa_percepta.ui.theme.FundoSelecao
+import com.example.front_proa_percepta.ui.theme.FundoRodape
 
-// Paleta oficial Percepta
-private val PerceptaBg = Color(0xFFF4F5FA)
-private val PerceptaDeepBlue = Color(0xFF0B2D4A)
-private val PerceptaSlate = Color(0xFF334155)
-private val PerceptaMuted = Color(0xFF64748B)
-private val PerceptaPurple = Color(0xFF6D4FD8)
-private val PerceptaLavender = Color(0xFFEFE9FF)
-private val PerceptaActiveFilterBg = Color(0xFFF8F7FF)
-private val PerceptaTeal = Color(0xFF2CA58D)
-private val PerceptaMint = Color(0xFFB5E8D8)
-private val PerceptaDivider = Color(0xFFE2E8F0)
+
 
 enum class MentorCategory(
     val label: String,
@@ -60,7 +60,7 @@ enum class MentorCategory(
     TODOS("Todos", Lucide.Sparkles),
     APRESENTACAO("Apresentação\npessoal", Lucide.PersonStanding),
     PITCH("Pitch", Lucide.Briefcase),
-    COMUNICACAO("Comunicação\ne oratória", null)
+    COMUNICACAO("Comunicação\ne oratória", Lucide.Speech)
 }
 
 data class Mentor(
@@ -102,11 +102,12 @@ private val mockMentorSections = listOf(
                     "Preparar respostas para entrevistas",
                     "Destacar seus pontos fortes"
                 ),
-                contexts = listOf("Entrevistas", "Processos seletivos")
+                contexts = listOf("Entrevistas", "Processos seletivos"),
+                avatarRes = R.drawable.mentor_camila
             ),
             Mentor(
-                id = "lucas",
-                name = "Lucas Mendes",
+                id = "roberto",
+                name = "Roberto Tenório",
                 roleAndFocus = "Mentor de Carreira Jovem · Apresentações autênticas para dinâmicas e seleções.",
                 category = MentorCategory.APRESENTACAO,
                 roleSummary = "Mentor de Carreira Jovem",
@@ -118,7 +119,8 @@ private val mockMentorSections = listOf(
                     "Participar de dinâmicas",
                     "Comunicar sua trajetória com autenticidade"
                 ),
-                contexts = listOf("Dinâmicas", "Seleções")
+                contexts = listOf("Dinâmicas", "Seleções"),
+                avatarRes = R.drawable.mentor_roberto
             ),
             Mentor(
                 id = "juliana",
@@ -134,7 +136,8 @@ private val mockMentorSections = listOf(
                     "Criar uma primeira impressão marcante",
                     "Organizar sua apresentação pessoal"
                 ),
-                contexts = listOf("Entrevistas", "Networking")
+                contexts = listOf("Entrevistas", "Networking"),
+                avatarRes = R.drawable.mentor_juliana
             )
         )
     ),
@@ -156,7 +159,8 @@ private val mockMentorSections = listOf(
                     "Sintetizar ideias e projetos",
                     "Apresentar propostas com clareza"
                 ),
-                contexts = listOf("Startups", "Apresentações")
+                contexts = listOf("Startups", "Apresentações"),
+                avatarRes = R.drawable.mentor_mariana
             ),
             Mentor(
                 id = "rafael",
@@ -172,7 +176,8 @@ private val mockMentorSections = listOf(
                     "Evidenciar o impacto do projeto",
                     "Adaptar o pitch ao público"
                 ),
-                contexts = listOf("Projetos", "Startups")
+                contexts = listOf("Projetos", "Startups"),
+                avatarRes = R.drawable.mentor_rafael
             ),
             Mentor(
                 id = "gabriel",
@@ -188,7 +193,8 @@ private val mockMentorSections = listOf(
                     "Organizar a estrutura visual",
                     "Apresentar ideias inovadoras"
                 ),
-                contexts = listOf("Inovação", "Apresentações")
+                contexts = listOf("Inovação", "Apresentações"),
+                avatarRes = R.drawable.mentor_gabriel
             )
         )
     ),
@@ -210,7 +216,8 @@ private val mockMentorSections = listOf(
                     "Projetar a voz com clareza",
                     "Falar com mais calma"
                 ),
-                contexts = listOf("Oratória", "Apresentações")
+                contexts = listOf("Oratória", "Apresentações"),
+                avatarRes = R.drawable.mentor_beatriz
             ),
             Mentor(
                 id = "tiago",
@@ -226,7 +233,8 @@ private val mockMentorSections = listOf(
                     "Usar postura e gestos",
                     "Ganhar confiança ao falar"
                 ),
-                contexts = listOf("Oratória", "Conversas")
+                contexts = listOf("Oratória", "Conversas"),
+                avatarRes = R.drawable.mentor_tiago
             ),
             Mentor(
                 id = "larissa",
@@ -242,7 +250,8 @@ private val mockMentorSections = listOf(
                     "Fortalecer sua presença",
                     "Preparar apresentações"
                 ),
-                contexts = listOf("Apresentações", "Oratória")
+                contexts = listOf("Apresentações", "Oratória"),
+                avatarRes = R.drawable.mentor_larissa
             )
         )
     )
@@ -255,7 +264,8 @@ fun findMentorById(id: String): Mentor? =
 fun MentoresScreen(
     onBackClick: () -> Unit = {},
     onMentorClick: (Mentor) -> Unit = {},
-    onRequestFeedbackClick: (Mentor) -> Unit = {}
+    onRequestFeedbackClick: (Mentor) -> Unit = {},
+    onToggleTheme: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf(MentorCategory.TODOS) }
     var selectedMentor by remember { mutableStateOf<Mentor?>(null) }
@@ -267,9 +277,12 @@ fun MentoresScreen(
     }
 
     Scaffold(
-        containerColor = PerceptaBg,
+        containerColor = CorFundo,
         topBar = {
-            MentoresTopBar(onBackClick = onBackClick)
+            MentoresTopBar(
+                onBackClick = onBackClick,
+                onToggleTheme = onToggleTheme
+            )
         }
     ) { innerPadding ->
         LazyColumn(
@@ -337,40 +350,50 @@ fun MentoresScreen(
 }
 
 @Composable
-private fun MentoresTopBar(onBackClick: () -> Unit) {
-    Box(
+private fun MentoresTopBar(
+    onBackClick: () -> Unit,
+    onToggleTheme: () -> Unit = {}
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Surface(
-            modifier = Modifier
-                .size(36.dp)
-                .align(Alignment.CenterStart)
-                .clip(CircleShape)
-                .clickable(onClick = onBackClick),
-            shape = CircleShape,
-            color = Color(0xFFEAECEF)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Lucide.ChevronLeft,
-                    contentDescription = "Voltar",
-                    tint = Color(0xFF1E293B),
-                    modifier = Modifier.size(18.dp)
-                )
+            Surface(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBackClick),
+                shape = CircleShape,
+                color = FundoSelecao
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Lucide.ChevronLeft,
+                        contentDescription = "Voltar",
+                        tint = com.example.front_proa_percepta.ui.theme.CorTitulo,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
+            com.example.front_proa_percepta.ui.components.CamaleaoLogo(modifier = Modifier.size(26.dp))
+            Text(
+                text = "PERCEPTA",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                color = com.example.front_proa_percepta.ui.theme.CorTitulo
+            )
         }
 
-        Text(
-            text = "Mentores",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = PerceptaDeepBlue,
-            modifier = Modifier.align(Alignment.Center)
-        )
+        com.example.front_proa_percepta.ui.components.ThemeToggleButton(onToggleTheme = onToggleTheme)
     }
 }
 
@@ -391,14 +414,14 @@ private fun HeroHeaderSection() {
                 fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 27.sp,
-                color = PerceptaDeepBlue
+                color = CorTitulo
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Tire dúvidas, receba orientações e evolua com a ajuda de mentores e voluntários do Percepta.",
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
-                color = PerceptaSlate
+                color = CorSubTitulo
             )
         }
 
@@ -428,7 +451,7 @@ private fun WeeklyChallengeCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = Color.White
+        color = CardWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -447,13 +470,13 @@ private fun WeeklyChallengeCard(
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape)
-                            .background(PerceptaLavender),
+                            .background(FundoSelecao),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Lucide.Trophy,
                             contentDescription = null,
-                            tint = PerceptaPurple,
+                            tint = VerdePercepta,
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -462,14 +485,14 @@ private fun WeeklyChallengeCard(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp,
-                        color = PerceptaPurple
+                        color = VerdePercepta
                     )
                 }
 
                 Text(
                     text = "No seu tempo",
                     fontSize = 11.sp,
-                    color = PerceptaMuted
+                    color = CorSubTitulo
                 )
             }
 
@@ -479,8 +502,8 @@ private fun WeeklyChallengeCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(CircleShape),
-                color = PerceptaTeal,
-                trackColor = PerceptaMint
+                color = VerdePerceptaSecundario,
+                trackColor = BordaPercepta
             )
 
             Text(
@@ -491,7 +514,7 @@ private fun WeeklyChallengeCard(
                     append(" de $totalCount conversas concluídas")
                 },
                 fontSize = 12.sp,
-                color = Color(0xFF1E293B)
+                color = CorTitulo
             )
         }
     }
@@ -505,7 +528,7 @@ private fun CategoryFilterBar(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = Color.White
+        color = CardWhite
     ) {
         Row(
             modifier = Modifier
@@ -522,8 +545,8 @@ private fun CategoryFilterBar(
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { onSelectCategory(category) },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isSelected) PerceptaActiveFilterBg else Color.Transparent,
-                    border = if (isSelected) BorderStroke(1.5.dp, PerceptaPurple) else null
+                    color = if (isSelected) FundoSelecao else Color.Transparent,
+                    border = if (isSelected) BorderStroke(1.5.dp, VerdePercepta) else null
                 ) {
                     Column(
                         modifier = Modifier
@@ -536,7 +559,7 @@ private fun CategoryFilterBar(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = category.label,
-                                tint = PerceptaPurple,
+                                tint = VerdePercepta,
                                 modifier = Modifier.size(18.dp)
                             )
                         } ?: Spacer(modifier = Modifier.size(18.dp))
@@ -546,7 +569,7 @@ private fun CategoryFilterBar(
                             fontSize = 10.sp,
                             lineHeight = 12.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (isSelected) PerceptaDeepBlue else PerceptaSlate,
+                            color = if (isSelected) CorTitulo else CorSubTitulo,
                             textAlign = TextAlign.Center,
                             maxLines = 2
                         )
@@ -577,14 +600,14 @@ private fun MentorCategoryBlock(
                     modifier = Modifier
                         .size(24.dp)
                         .clip(RoundedCornerShape(7.dp))
-                        .background(PerceptaLavender),
+                        .background(FundoSelecao),
                     contentAlignment = Alignment.Center
                 ) {
                     section.category.icon?.let { icon ->
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = PerceptaPurple,
+                            tint = VerdePercepta,
                             modifier = Modifier.size(14.dp)
                         )
                     } ?: Spacer(modifier = Modifier.size(14.dp))
@@ -593,14 +616,14 @@ private fun MentorCategoryBlock(
                     text = section.title,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = PerceptaDeepBlue
+                    color = CorTitulo
                 )
             }
 
             Text(
                 text = "${section.mentors.size} mentores",
                 fontSize = 11.5.sp,
-                color = PerceptaMuted
+                color = CorSubTitulo
             )
         }
 
@@ -608,7 +631,7 @@ private fun MentorCategoryBlock(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
-            color = Color.White
+            color = CardWhite
         ) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 section.mentors.forEachIndexed { index, mentor ->
@@ -618,7 +641,7 @@ private fun MentorCategoryBlock(
                     )
                     if (index < section.mentors.lastIndex) {
                         HorizontalDivider(
-                            color = PerceptaDivider,
+                            color = BordaPercepta,
                             thickness = 0.8.dp
                         )
                     }
@@ -633,6 +656,7 @@ private fun MentorRowItem(
     mentor: Mentor,
     onClick: () -> Unit
 ) {
+    val dashColor = CorSubTitulo
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -647,10 +671,10 @@ private fun MentorRowItem(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(Color(0xFFF8FAFC))
+                    .background(CorFundo)
                     .drawBehind {
                         drawCircle(
-                            color = Color(0xFF94A3B8),
+                            color = dashColor,
                             style = Stroke(
                                 width = 1.4.dp.toPx(),
                                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
@@ -671,7 +695,7 @@ private fun MentorRowItem(
                         } ?: Icon(
                             imageVector = Lucide.PersonStanding,
                             contentDescription = mentor.name,
-                            tint = Color(0xFF94A3B8),
+                            tint = CorSubTitulo,
                             modifier = Modifier.size(22.dp)
                         )
             }
@@ -681,10 +705,10 @@ private fun MentorRowItem(
                     .size(13.dp)
                     .align(Alignment.BottomEnd)
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(CardWhite)
                     .padding(1.5.dp)
                     .clip(CircleShape)
-                    .background(PerceptaTeal)
+                    .background(VerdePerceptaSecundario)
             )
         }
 
@@ -693,20 +717,20 @@ private fun MentorRowItem(
                 text = mentor.name,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = PerceptaDeepBlue
+                color = CorTitulo
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = mentor.roleSummary,
                 fontSize = 11.5.sp,
                 lineHeight = 15.sp,
-                color = PerceptaSlate
+                color = CorSubTitulo
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = mentor.responseTime,
                 fontSize = 10.5.sp,
-                color = PerceptaMuted
+                color = CorSubTitulo
             )
         }
     }
