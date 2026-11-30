@@ -29,4 +29,6 @@ object Rotas {
 
     const val COMPARACAO = "comparacao"
     const val MISSOES = "missoes"
+
+    const val ERRO = "erro" //adiconado
 }

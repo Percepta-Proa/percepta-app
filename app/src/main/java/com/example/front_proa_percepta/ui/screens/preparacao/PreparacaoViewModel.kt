@@ -4,18 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.front_proa_percepta.data.model.Contexto
 import com.example.front_proa_percepta.data.model.Objetivo
+import com.example.front_proa_percepta.data.remote.ErroApi
 import com.example.front_proa_percepta.data.remote.ResultadoRede
+import com.example.front_proa_percepta.data.remote.ehInesperado
 import com.example.front_proa_percepta.data.repository.RepositoryContexto
 import com.example.front_proa_percepta.data.repository.RepositoryObjetivo
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface ContextoUiState {
     data object Carregando : ContextoUiState
     data object Vazio : ContextoUiState
-    data class Erro(val mensagem: String) : ContextoUiState
+    data class Erro(val erro: ErroApi) : ContextoUiState
     data class Sucesso(val contextos: List<Contexto>) : ContextoUiState
 }
 
@@ -46,6 +50,9 @@ class PreparacaoViewModel(
     private val _objetivoState = MutableStateFlow<ObjetivoUiState>(ObjetivoUiState.Carregando)
     val objetivoState = _objetivoState.asStateFlow()
 
+    private val _erroInesperado = Channel<Unit>(Channel.BUFFERED)
+    val erroInesperado = _erroInesperado.receiveAsFlow()
+
     init {
         carregarContextos()
         carregarObjetivos()
@@ -55,7 +62,10 @@ class PreparacaoViewModel(
         _contextoState.value = ContextoUiState.Carregando
         viewModelScope.launch {
             _contextoState.value = when (val r = repositoryContexto.listar_contexto()) {
-                is ResultadoRede.Falha -> ContextoUiState.Erro(r.erro.mensagem)
+                is ResultadoRede.Falha -> {
+                    if (r.erro.ehInesperado) _erroInesperado.trySend(Unit)
+                    ContextoUiState.Erro(r.erro)
+                }
                 is ResultadoRede.Sucesso ->
                     if (r.dado.isEmpty()) ContextoUiState.Vazio
                     else ContextoUiState.Sucesso(r.dado)

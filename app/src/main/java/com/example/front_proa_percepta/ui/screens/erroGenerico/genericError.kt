@@ -30,7 +30,10 @@ import com.example.front_proa_percepta.R
 import com.example.front_proa_percepta.ui.theme.Purple40
 
 @Composable
-fun ErroGenerico(modifier:Modifier= Modifier){
+fun ErroGenerico(
+    onTentarNovamente: () -> Unit,
+    onVoltarInicio: () -> Unit,
+    modifier:Modifier= Modifier){
     Column(modifier = modifier
         .fillMaxSize()
         .background(Color.White)
@@ -65,7 +68,7 @@ fun ErroGenerico(modifier:Modifier= Modifier){
             )
         Spacer(modifier = Modifier.height(28.dp))
 
-        Button(onClick = {},
+        Button(onClick = onTentarNovamente,
             modifier = Modifier
                 .height(50.dp)
                 .fillMaxWidth(0.5f))
@@ -80,12 +83,12 @@ fun ErroGenerico(modifier:Modifier= Modifier){
         Spacer(modifier = Modifier.height(10.dp))
 
         TextButton(
-            onClick = {},
+            onClick =  onVoltarInicio,
             border = BorderStroke(1.dp, Color.Black)
         )
         {
             Text(
-                text = "Voltar do início",
+                text = "Voltar ao início",
                 fontSize = 18.sp
             )
         }
@@ -95,5 +98,5 @@ fun ErroGenerico(modifier:Modifier= Modifier){
 @Preview
 @Composable
 fun ErroPreview() {
-    ErroGenerico()
+    ErroGenerico(onTentarNovamente = {}, onVoltarInicio = {})
 }

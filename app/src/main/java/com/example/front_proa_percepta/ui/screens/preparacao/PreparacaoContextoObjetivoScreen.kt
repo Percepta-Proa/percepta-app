@@ -68,7 +68,7 @@ fun PreparacaoContextoObjetivoScreen(
         else -> emptyList()
     }
 
-    val opcoesImagem = listaObjetivos.map { it.nome }
+    val opcoesImagem = listaObjetivos.map { it.nome }.ifEmpty { listOf("Confiança", "Profissionalismo", "Criatividade") }
 
     val listaContextos = when (val c = contextoState) {
         is ContextoUiState.Sucesso -> c.contextos
@@ -85,7 +85,6 @@ fun PreparacaoContextoObjetivoScreen(
             .background(CorFundo)
             .statusBarsPadding()
     ) {
-        // Cabeçalho
         Row(
             modifier = Modifier
                 .fillMaxWidth()

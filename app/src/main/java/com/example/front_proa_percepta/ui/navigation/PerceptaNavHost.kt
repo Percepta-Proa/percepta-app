@@ -48,11 +48,11 @@ import com.example.front_proa_percepta.ui.screens.mentores.MentoresScreen
 import com.example.front_proa_percepta.ui.screens.mentores.PrepareContextScreen
 import com.example.front_proa_percepta.ui.screens.mentores.findMentorById
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesScreen
+import com.example.front_proa_percepta.ui.screens.erroGenerico.ErroGenerico
 import com.example.front_proa_percepta.ui.screens.missoes.MissoesViewModel
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaScreen
 import com.example.front_proa_percepta.ui.screens.ofensiva.OfensivaViewModel
 import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoContextoObjetivoScreen
-import com.example.front_proa_percepta.ui.screens.preparacao.PreparacaoFotoScreen
 import com.example.front_proa_percepta.ui.screens.reavaliar.ComparacaoScreen
 import com.example.front_proa_percepta.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.launch
@@ -74,7 +74,7 @@ fun PerceptaNavHost(
 
     Scaffold(
         bottomBar = {
-            if(currentRoute?.startsWith(Rotas.MISSOES) == true || currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
+            if (currentRoute?.startsWith(Rotas.MISSOES) == true || currentRoute in listOf(Rotas.INICIAL, Rotas.EVOLUCAO, Rotas.MENTORES)) {
                 NavBar(navController = navController)
             }
         }
@@ -127,6 +127,17 @@ fun PerceptaNavHost(
                 })
             }
 
+            composable(Rotas.ERRO) {
+                ErroGenerico(
+                    onTentarNovamente = { navController.popBackStack() },
+                    onVoltarInicio = {
+                        navController.navigate(Rotas.INICIAL) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
             navigation(startDestination = Rotas.PREPARACAO_PASSO1, route = Rotas.GRAFO_ANALISE) {
 
                 composable(Rotas.PREPARACAO_PASSO1) { entry ->
@@ -167,13 +178,18 @@ fun PerceptaNavHost(
                 }
 
                 composable(Rotas.RESULTADO) { entry ->
+                    val flow = fluxoDaAnalise(entry, navController)
                     ResultadoScreen(
-                        flow = fluxoDaAnalise(entry, navController),
+                        flow = flow,
                         onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                         onComparar = { navController.navigate(Rotas.COMPARACAO) },
                         onVoltar = { navController.popBackStack() },
                         onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) },
-                        onVerMissoes = { navController.navigate(Rotas.MISSOES) }
+                        onVerMissoes = {
+                            val resultado = flow.resultado.value
+                            val analiseId = resultado?.id ?: ""
+                            navController.navigate("${Rotas.MISSOES}?analiseId=$analiseId")
+                        }
                     )
                 }
 

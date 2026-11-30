@@ -27,3 +27,7 @@ data class ErroCorpo(
     val message: String? = null,
     val errors: List<String>? = null
 )
+val ErroApi.ehInesperado: Boolean
+    get() = tipo == TipoErro.SERVIDOR ||
+            tipo == TipoErro.DESCONHECIDO ||
+            tipo == TipoErro.INDISPONIVEL
