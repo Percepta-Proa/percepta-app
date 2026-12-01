@@ -51,8 +51,10 @@ import com.example.front_proa_percepta.data.model.Observacoes
 import com.example.front_proa_percepta.data.model.ResultadoAnalise
 import com.example.front_proa_percepta.data.model.SituacaoDimensao
 import com.example.front_proa_percepta.data.model.SituacaoObjetivo
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.front_proa_percepta.ui.components.Card
 import com.example.front_proa_percepta.ui.components.CardEstatisticas
+import com.example.front_proa_percepta.ui.components.CarregandoTela
 import com.example.front_proa_percepta.ui.components.ErroTela
 import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
@@ -62,19 +64,28 @@ import com.example.front_proa_percepta.ui.theme.CorSubTitulo
 import com.example.front_proa_percepta.ui.theme.CorTitulo
 import com.example.front_proa_percepta.ui.theme.FundoRodape
 import com.example.front_proa_percepta.ui.theme.VerdePercepta
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun ResultadoScreen(
     flow: AnaliseFlowViewModel,
     onReavaliar: () -> Unit,
     onComparar: () -> Unit,
+    analiseId: String? = null,
+    viewModel: ResultadoViewModel = viewModel(),
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit = {},
     onVerAjustes: () -> Unit = {},
     onVerMissoes: () -> Unit = {}
 ) {
-    val resultado by flow.resultado.collectAsState()
-    val r = resultado
+    val resultadoFlow by flow.resultado.collectAsState()
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(analiseId, resultadoFlow) {
+        viewModel.carregarAnalise(analiseId, resultadoFlow)
+    }
+
+    val r = (state as? ResultadoUiState.Sucesso)?.resultado
 
     Scaffold(
         modifier = modifier,
@@ -82,27 +93,38 @@ fun ResultadoScreen(
         topBar = { ResultadoNav(onVoltar = onVoltar) },
         bottomBar = {
             if (r != null && r.fotoUtilizavel) {
-                ResultadoFooter(onVerAjustes = onVerAjustes, onVerMissoes = onVerMissoes)
+                ResultadoFooter(
+                    onVerAjustes = onVerAjustes,
+                    onVerMissoes = {
+                        val idParaNavegar = r.id
+                        onVerMissoes()
+                    }
+                )
             }
         }
     ) { innerPadding ->
-        when {
-            r == null -> ErroTela(
-                mensagem = "Não encontramos uma análise para mostrar.",
+        when (val uiState = state) {
+            is ResultadoUiState.Carregando -> CarregandoTela()
+            is ResultadoUiState.Erro -> ErroTela(
+                mensagem = uiState.mensagem,
                 onTentarNovamente = onReavaliar,
                 modifier = Modifier.padding(innerPadding)
             )
-
-            !r.fotoUtilizavel -> ErroTela(
-                mensagem = r.motivoSeNao ?: "Não foi possível usar esta foto. Tente outra.",
-                onTentarNovamente = onReavaliar,
-                modifier = Modifier.padding(innerPadding)
-            )
-
-            else -> ResultadoConteudo(
-                r = r,
-                modifier = Modifier.padding(innerPadding)
-            )
+            is ResultadoUiState.Sucesso -> {
+                val res = uiState.resultado
+                if (!res.fotoUtilizavel) {
+                    ErroTela(
+                        mensagem = res.motivoSeNao ?: "Não foi possível usar esta foto. Tente outra.",
+                        onTentarNovamente = onReavaliar,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                } else {
+                    ResultadoConteudo(
+                        r = res,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+            }
         }
     }
 }

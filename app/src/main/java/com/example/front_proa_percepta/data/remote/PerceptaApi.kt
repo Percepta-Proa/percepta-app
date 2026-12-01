@@ -44,4 +44,12 @@ interface PerceptaApi {
     suspend fun completarMissao(
         @Path("missaoId") missaoId: String
     ): ApiResponse<List<Missao>>
+
+    @GET("analise")
+    suspend fun listarAnalises(): ApiResponse<List<ResultadoAnalise>>
+
+    @GET("analise/id/{id}")
+    suspend fun obterAnalisePorId(
+        @Path("id") id: String
+    ): ApiResponse<ResultadoAnalise>
 }

@@ -3,43 +3,31 @@ package com.example.front_proa_percepta.ui.screens.evolucao
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.front_proa_percepta.data.model.ResultadoAnalise
 import com.example.front_proa_percepta.ui.components.CamaleaoLogo
+import com.example.front_proa_percepta.ui.components.CarregandoTela
+import com.example.front_proa_percepta.ui.components.ErroTela
 import com.example.front_proa_percepta.ui.components.rememberLightSelectionHaptic
 import com.example.front_proa_percepta.ui.components.ThemeToggleButton
+import com.example.front_proa_percepta.ui.navigation.AnaliseFlowViewModel
 import com.example.front_proa_percepta.ui.theme.BordaPercepta
 import com.example.front_proa_percepta.ui.theme.CardWhite
 import com.example.front_proa_percepta.ui.theme.CorFundo
@@ -50,21 +38,40 @@ import com.example.front_proa_percepta.ui.theme.VerdePercepta
 
 @Composable
 fun EvolucaoScreen(
+    flow: AnaliseFlowViewModel? = null,
     onVoltar: () -> Unit,
-    onToggleTheme: () -> Unit = {}
+    onNavegarResultado: (String) -> Unit = {},
+    onNavegarMissoes: (String) -> Unit = {},
+    onToggleTheme: () -> Unit = {},
+    viewModel: EvolucaoViewModel = viewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val resultadoAtivo by flow?.resultado?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
+
+    LaunchedEffect(resultadoAtivo) {
+        viewModel.carregarAnalises(resultadoAtivo)
+    }
+
     EvolucaoContent(
+        uiState = uiState,
         onVoltar = onVoltar,
+        onNavegarResultado = onNavegarResultado,
+        onNavegarMissoes = onNavegarMissoes,
+        onTentarNovamente = { viewModel.carregarAnalises(resultadoAtivo) },
         onToggleTheme = onToggleTheme
     )
 }
 
 @Composable
 fun EvolucaoContent(
+    uiState: EvolucaoUiState,
     onVoltar: () -> Unit,
+    onNavegarResultado: (String) -> Unit = {},
+    onNavegarMissoes: (String) -> Unit = {},
+    onTentarNovamente: () -> Unit = {},
     onToggleTheme: () -> Unit = {}
 ) {
-    var periodoSelecionado by remember { mutableStateOf("Semana") }
+    var periodoSelecionado by remember { mutableStateOf("Tudo") }
     val selectionHaptic = rememberLightSelectionHaptic()
 
     Column(
@@ -79,7 +86,6 @@ fun EvolucaoContent(
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp)
         ) {
-            // 1. TÍTULO E HEADER COM MARCA E TOGGLE DE TEMA
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -102,7 +108,7 @@ fun EvolucaoContent(
                     )
                     CamaleaoLogo(modifier = Modifier.size(28.dp))
                     Text(
-                        text = "PERCEPTA",
+                        text = "EVOLUÇÃO",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -113,32 +119,30 @@ fun EvolucaoContent(
                 ThemeToggleButton(onToggleTheme = onToggleTheme)
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // 2. INTRODUÇÃO
             Text(
-                text = "Seu caminho, no seu ritmo.",
+                text = "Histórico de Análises",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = CorTitulo
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Cada registro conta uma parte da sua história.",
+                text = "Acompanhe seus registros e revise orientações passadas.",
                 fontSize = 14.sp,
                 color = CorSubTitulo
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-            // 3. FILTROS DE PERÍODO
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf("Semana", "Mês", "Tudo").forEach { periodo ->
+                listOf("Tudo", "Semana", "Mês").forEach { periodo ->
                     val selecionado = periodo == periodoSelecionado
                     Surface(
                         onClick = {
@@ -164,175 +168,143 @@ fun EvolucaoContent(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 4. CARTÃO DE PROGRESSO
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, BordaPercepta)
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
+            when (uiState) {
+                is EvolucaoUiState.Carregando -> CarregandoTela()
+
+                is EvolucaoUiState.Erro -> ErroTela(
+                    mensagem = uiState.mensagem,
+                    onTentarNovamente = onTentarNovamente
+                )
+
+                is EvolucaoUiState.Vazio -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Seu progresso",
+                        text = "Você ainda não possui histórico de análises.",
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = CorSubTitulo
+                        color = CorSubTitulo,
+                        textAlign = TextAlign.Center
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                is EvolucaoUiState.Sucesso -> {
+                    val analises = uiState.analises
+                    if (analises.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Nenhuma análise encontrada para este período.",
+                                fontSize = 15.sp,
+                                color = CorSubTitulo,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    } else {
+                        analises.forEachIndexed { index, analise ->
+                            ItemAnaliseHistorico(
+                                analise = analise,
+                                index = index,
+                                onVerResultado = { onNavegarResultado(analise.id) },
+                                onVerMissoes = { onNavegarMissoes(analise.id) }
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
+@Composable
+fun ItemAnaliseHistorico(
+    analise: ResultadoAnalise,
+    index: Int,
+    onVerResultado: () -> Unit,
+    onVerMissoes: () -> Unit
+) {
+    val compatibilidade = analise.compatibilidadeContextoAlvo ?: 80
+    val estadoNome = analise.estadoPrincipal?.name?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Análise ${index + 1}"
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = CardWhite),
+        border = BorderStroke(1.dp, BordaPercepta)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "68%",
-                        fontSize = 32.sp,
+                        text = "Foco: $estadoNome",
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = CorTitulo
                     )
-
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "+120 pontos neste período",
+                        text = analise.interpretacaoContextual ?: "Registro de presença e postura",
                         fontSize = 13.sp,
-                        color = CorSubTitulo
+                        color = CorSubTitulo,
+                        maxLines = 2
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
-                    LinearProgressIndicator(
-                        progress = { 0.68f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp),
-                        color = VerdePercepta,
-                        trackColor = BordaPercepta
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = FundoSelecao
+                ) {
+                    Text(
+                        text = "$compatibilidade%",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = VerdePercepta
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 5. ÁREA DO GRÁFICO
-            Card(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, BordaPercepta)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
+                /*
+                OutlinedButton(
+                    onClick = onVerResultado,
+                    modifier = Modifier.weight(1f).height(44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, BordaPercepta)
                 ) {
-                    Text(
-                        text = "Sua constância",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = CorTitulo
-                    )
+                    Text("Ver Resultado", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = CorTitulo)
+                }
+                */
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(FundoSelecao, RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Gráfico de evolução",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = VerdePercepta
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "Seg   Ter   Qua   Qui   Sex   Sáb   Dom",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = CorSubTitulo
-                    )
+                Button(
+                    onClick = onVerMissoes,
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = VerdePercepta)
+                ) {
+                    Text("Ver Missões", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            // 6. REGISTROS RECENTES
-            Text(
-                text = "Registros recentes",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = CorTitulo
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            RegistroEvolucao(
-                titulo = "Missão de comunicação",
-                descricao = "Hoje • Concluída",
-                pontos = "+20 pts"
-            )
-
-            RegistroEvolucao(
-                titulo = "Organização pessoal",
-                descricao = "Ontem • Concluída",
-                pontos = "+15 pts"
-            )
-
-            RegistroEvolucao(
-                titulo = "Autoconhecimento",
-                descricao = "Segunda-feira • Concluída",
-                pontos = "+30 pts"
-            )
-        }
-    }
-}
-
-@Composable
-fun RegistroEvolucao(
-    titulo: String,
-    descricao: String,
-    pontos: String
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, BordaPercepta)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = titulo,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = CorTitulo
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = descricao,
-                    fontSize = 12.sp,
-                    color = CorSubTitulo
-                )
-            }
-
-            Text(
-                text = pontos,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = VerdePercepta
-            )
         }
     }
 }
@@ -340,5 +312,8 @@ fun RegistroEvolucao(
 @Preview(showBackground = true)
 @Composable
 fun EvolucaoScreenPreview() {
-    EvolucaoContent(onVoltar = {})
+    EvolucaoContent(
+        uiState = EvolucaoUiState.Sucesso(emptyList()),
+        onVoltar = {}
+    )
 }

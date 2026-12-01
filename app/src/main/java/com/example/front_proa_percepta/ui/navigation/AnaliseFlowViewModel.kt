@@ -25,7 +25,10 @@ class AnaliseFlowViewModel : ViewModel() {
 
     fun atualizarFormulario(novo: FormularioAnalise) { _formulario.value = novo }
 
-    fun guardarResultado(resultado: ResultadoAnalise) { _resultado.value = resultado }
+    fun guardarResultado(resultado: ResultadoAnalise) {
+        _resultado.value = resultado
+        com.example.front_proa_percepta.data.local.CacheAnalise.ultimoResultado = resultado
+    }
 
     fun guardarFoto(bytes: ByteArray) { fotoJpeg = bytes }
 
