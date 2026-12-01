@@ -39,7 +39,6 @@ import com.example.front_proa_percepta.ui.components.NavBar
 import com.example.front_proa_percepta.ui.screens.PlanosScreen.PlanosScreen
 import com.example.front_proa_percepta.ui.screens.evolucao.EvolucaoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.PlanoDeAjusteScreen
-import com.example.front_proa_percepta.ui.screens.feedback.ProcessamentoScreen
 import com.example.front_proa_percepta.ui.screens.feedback.ResultadoScreen
 import com.example.front_proa_percepta.ui.screens.inicial.InicialScreen
 import com.example.front_proa_percepta.ui.screens.mentores.MentorChatScreen
@@ -170,6 +169,9 @@ fun PerceptaNavHost(
                         onAvancar = { resultado ->
                             flow.guardarResultado(resultado)
                             flow.descartarFoto()
+                            coroutineScope.launch {
+                                UserPreferences.setUltimaAnaliseId(context, resultado.id)
+                            }
                             navController.navigate(Rotas.RESULTADO) {
                                 popUpTo(Rotas.PREPARACAO_PASSO1)
                             }
@@ -177,18 +179,26 @@ fun PerceptaNavHost(
                     )
                 }
 
-                composable(Rotas.RESULTADO) { entry ->
+                composable(
+                    route = "${Rotas.RESULTADO}?analiseId={analiseId}",
+                    arguments = listOf(navArgument("analiseId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    })
+                ) { entry ->
+                    val analiseId = entry.arguments?.getString("analiseId")
                     val flow = fluxoDaAnalise(entry, navController)
                     ResultadoScreen(
                         flow = flow,
+                        analiseId = analiseId,
                         onReavaliar = { navController.popBackStack(Rotas.PREPARACAO_PASSO1, inclusive = false) },
                         onComparar = { navController.navigate(Rotas.COMPARACAO) },
                         onVoltar = { navController.popBackStack() },
                         onVerAjustes = { navController.navigate(Rotas.PLANO_DE_AJUSTE) },
                         onVerMissoes = {
-                            val resultado = flow.resultado.value
-                            val analiseId = resultado?.id ?: ""
-                            navController.navigate("${Rotas.MISSOES}?analiseId=$analiseId")
+                            val id = analiseId ?: flow.resultado.value?.id ?: ""
+                            navController.navigate("${Rotas.MISSOES}?analiseId=$id")
                         }
                     )
                 }
@@ -230,7 +240,15 @@ fun PerceptaNavHost(
                         defaultValue = null
                     })
                 ) { entry ->
-                    val analiseId = entry.arguments?.getString("analiseId") ?: ""
+                    val analiseIdParam = entry.arguments?.getString("analiseId")
+                    val ultimaAnaliseIdSaved by UserPreferences.getUltimaAnaliseId(context)
+                        .collectAsStateWithLifecycle(initialValue = null)
+
+                    val analiseId = when {
+                        !analiseIdParam.isNullOrEmpty() -> analiseIdParam
+                        else -> ultimaAnaliseIdSaved ?: ""
+                    }
+
                     val grafo = remember(entry) { navController.getBackStackEntry(Rotas.GRAFO_PRINCIPAL) }
                     MissoesScreen(
                         flow = fluxoDaAnalise(entry, navController),
@@ -259,7 +277,14 @@ fun PerceptaNavHost(
 
                 composable(Rotas.EVOLUCAO) { entry ->
                     EvolucaoScreen(
+                        flow = fluxoDaAnalise(entry, navController),
                         onVoltar = { navController.popBackStack() },
+                        onNavegarResultado = { id ->
+                            navController.navigate("${Rotas.RESULTADO}?analiseId=$id")
+                        },
+                        onNavegarMissoes = { id ->
+                            navController.navigate("${Rotas.MISSOES}?analiseId=$id")
+                        },
                         onToggleTheme = onToggleTheme
                     )
                 }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ val Context.perceptaDataStore: DataStore<Preferences> by preferencesDataStore(na
 object UserPreferences {
     val PRIMEIRA_VEZ_CONCLUIDA = booleanPreferencesKey("primeira_vez_concluida")
     val TEMA_ESCURO = booleanPreferencesKey("tema_escuro")
+    val ULTIMA_ANALISE_ID = stringPreferencesKey("ultima_analise_id")
 
     fun isPrimeiraVezConcluida(context: Context): Flow<Boolean> {
         return context.perceptaDataStore.data.map { prefs ->
@@ -39,4 +41,20 @@ object UserPreferences {
             prefs[TEMA_ESCURO] = escuro
         }
     }
+
+    fun getUltimaAnaliseId(context: Context): Flow<String?> {
+        return context.perceptaDataStore.data.map { prefs ->
+            prefs[ULTIMA_ANALISE_ID]
+        }
+    }
+
+    suspend fun setUltimaAnaliseId(context: Context, analiseId: String) {
+        context.perceptaDataStore.edit { prefs ->
+            prefs[ULTIMA_ANALISE_ID] = analiseId
+        }
+    }
+}
+
+object CacheAnalise {
+    var ultimoResultado: com.example.front_proa_percepta.data.model.ResultadoAnalise? = null
 }

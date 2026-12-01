@@ -36,4 +36,10 @@ class RepositoryAnalise(private val api: PerceptaApi = ApiClient.apiAnalise) {
             )
         }
     }
+
+    suspend fun listarAnalises(): ResultadoRede<List<ResultadoAnalise>> =
+        chamarApi { api.listarAnalises() }
+
+    suspend fun obterAnalisePorId(id: String): ResultadoRede<ResultadoAnalise> =
+        chamarApi { api.obterAnalisePorId(id) }
 }
