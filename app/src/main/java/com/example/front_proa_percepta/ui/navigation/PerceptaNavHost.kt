@@ -278,7 +278,13 @@ fun PerceptaNavHost(
                 composable(Rotas.EVOLUCAO) { entry ->
                     EvolucaoScreen(
                         flow = fluxoDaAnalise(entry, navController),
-                        onVoltar = { navController.popBackStack() },
+                        onVoltar = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Rotas.INICIAL) {
+                                    popUpTo(Rotas.INICIAL) { inclusive = true }
+                                }
+                            }
+                        },
                         onNavegarResultado = { id ->
                             navController.navigate("${Rotas.RESULTADO}?analiseId=$id")
                         },
@@ -291,7 +297,13 @@ fun PerceptaNavHost(
 
                 composable(Rotas.PLANOS) {
                     PlanosScreen(
-                        onVoltar = { navController.popBackStack() },
+                        onVoltar = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Rotas.INICIAL) {
+                                    popUpTo(Rotas.INICIAL) { inclusive = true }
+                                }
+                            }
+                        },
                         onAssinarPremium = {},
                         onToggleTheme = onToggleTheme
                     )
@@ -299,7 +311,13 @@ fun PerceptaNavHost(
 
                 composable(Rotas.MENTORES) {
                     MentoresScreen(
-                        onBackClick = { navController.popBackStack() },
+                        onBackClick = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Rotas.INICIAL) {
+                                    popUpTo(Rotas.INICIAL) { inclusive = true }
+                                }
+                            }
+                        },
                         onRequestFeedbackClick = { mentor ->
                             navController.navigate("${Rotas.MENTOR_PREPARAR}/${mentor.id}")
                         },

@@ -1,18 +1,14 @@
 package com.example.front_proa_percepta.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.composables.icons.lucide.Lucide
@@ -80,47 +76,42 @@ fun NavBar(
     val currentRoute = backStackEntry?.value?.destination?.route
     val selectionHaptic = rememberLightSelectionHaptic()
 
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.BottomCenter
+    NavigationBar(
+        containerColor = FundoRodape,
+        contentColor = CorTitulo,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        NavigationBar(
-            containerColor = FundoRodape,
-            contentColor = CorTitulo,
-            modifier = Modifier.widthIn(max = 600.dp)
-        ) {
-            items.forEach { item ->
-                val selected = currentRoute == item.route
-                NavigationBarItem(
-                    selected = selected,
-                    onClick = {
-                        if (!selected) {
-                            selectionHaptic()
+        items.forEach { item ->
+            val selected = currentRoute == item.route
+            NavigationBarItem(
+                selected = selected,
+                onClick = {
+                    if (!selected) {
+                        selectionHaptic()
+                    }
+                    navController?.navigate(item.route) {
+                        popUpTo(Rotas.GRAFO_PRINCIPAL) {
+                            saveState = true
                         }
-                        navController?.navigate(item.route) {
-                            popUpTo(Rotas.GRAFO_PRINCIPAL) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = item.icon,
-                    label = item.label,
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = CorTitulo,
-                        selectedTextColor = CorTitulo,
-                        indicatorColor = FundoSelecao,
-                        unselectedIconColor = CorSubTitulo,
-                        unselectedTextColor = CorSubTitulo
-                    )
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = item.icon,
+                label = item.label,
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = CorTitulo,
+                    selectedTextColor = CorTitulo,
+                    indicatorColor = FundoSelecao,
+                    unselectedIconColor = CorSubTitulo,
+                    unselectedTextColor = CorSubTitulo
                 )
-            }
+            )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
 fun NavBarPreview() {
     NavBar(
